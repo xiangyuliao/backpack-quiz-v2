@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>城市乘车空间方向感盲测实验 (24题 · 约6分钟)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --crimson: #dc2626;
+    --teal: #0d9488;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  h1, h2, h3 { margin: 0 0 10px 0; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+  }
+  .badge-tp { background: #fee2e2; color: #b91c1c; }
+  .badge-blind { background: #fef3c7; color: #b45309; }
+  .badge-ride { background: #dbeafe; color: #1d4ed8; }
+  .btn {
+    cursor: pointer; border: none; border-radius: 8px; padding: 10px 18px;
+    font-size: 15px; font-weight: 600; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-green { background: var(--green); color: #fff; }
+  .grid-intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0; }
+  .step-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 14px; }
+  input[type="text"], select {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 12px; padding: 10px 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .prog-track { width: 200px; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--blue); transition: width 0.25s; }
+  .quiz-grid {
+    display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start;
+  }
+  @media (max-width: 960px) {
+    .quiz-grid { grid-template-columns: 1fr; }
+  }
+  .target-banner {
+    background: var(--blue-soft); border-left: 4px solid var(--blue);
+    padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+  }
+  .obs-section { margin-bottom: 14px; }
+  .obs-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .orig-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .orig-item {
+    cursor: pointer; border: 2px solid transparent; border-radius: 6px;
+    overflow: hidden; background: #0f172a; text-align: center;
+  }
+  .orig-item.active { border-color: var(--blue); }
+  .orig-item img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .orig-lbl { font-size: 11px; color: #e2e8f0; padding: 2px 0; background: #1e293b; }
+  .dual-viewers {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+  }
+  @media (max-width: 640px) {
+    .dual-viewers { grid-template-columns: 1fr; }
+  }
+  .viewer-box {
+    background: #0f172a; border-radius: 8px; overflow: hidden; border: 2px solid #334155;
+  }
+  .viewer-box.arrival-highlight { border-color: var(--green); }
+  .viewer-hdr {
+    padding: 5px 10px; font-size: 12px; font-weight: 700; color: #fff;
+    background: #1e293b; display: flex; justify-content: space-between; align-items: center;
+  }
+  .viewer-box.arrival-highlight .viewer-hdr { background: #15803d; }
+  .viewer-box img { width: 100%; aspect-ratio: 16/9; object-fit: contain; display: block; background: #000; }
+  .transit-strip {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-top: 6px;
+  }
+  .t-dot {
+    cursor: pointer; border: 2px solid transparent; border-radius: 4px; overflow: hidden;
+  }
+  .t-dot.active { border-color: var(--blue); }
+  .t-dot img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .mode-placeholder {
+    padding: 18px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 600;
+  }
+  .mp-tp { background: #fef2f2; color: #991b1b; border: 1px dashed #fca5a5; }
+  .mp-blind { background: #1e293b; color: #fcd34d; border: 1px solid #475569; }
+  .compass-panel { text-align: center; position: sticky; top: 12px; }
+  #compassSvg, #tutCompassSvg {
+    width: 100%; max-width: 330px; height: auto; cursor: crosshair;
+    user-select: none; touch-action: none; margin: 4px auto; display: block;
+  }
+  #tutCompassSvg { max-width: 280px; }
+  .tut-box {
+    max-width: 640px; margin: 0 auto; text-align: center;
+  }
+  .tut-diagram {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin: 10px auto; max-width: 360px;
+  }
+  .tut-feedback {
+    display: none; padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    font-weight: 600; margin: 10px 0; text-align: left;
+  }
+  .tut-fb-err { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+  .tut-fb-ok { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+  .compass-ref-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #f0fdf4; border: 2px solid #16a34a; border-radius: 10px;
+    padding: 6px 10px; margin: 4px 0 6px 0;
+  }
+  .compass-ref-bar img {
+    width: 112px; height: 63px; object-fit: cover; border-radius: 6px;
+    border: 1px solid #15803d; cursor: pointer; flex-shrink: 0; background: #000;
+  }
+  .angle-readout {
+    font-size: 22px; font-weight: 800; color: var(--blue); margin: 4px 0 8px 0;
+    min-height: 32px;
+  }
+  .nudge-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .nudge-btn {
+    padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: #f8fafc; cursor: pointer; font-weight: 600;
+  }
+  .nudge-btn:hover { background: #e2e8f0; }
+  .modal-zoom {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.86);
+    z-index: 999; justify-content: center; align-items: center; padding: 20px; cursor: zoom-out;
+  }
+  .modal-zoom img { max-width: 95vw; max-height: 88vh; border-radius: 8px; border: 2px solid #fff; }
+  textarea.code-out {
+    width: 100%; height: 110px; font-family: monospace; font-size: 12px;
+    padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- SCREEN 1: ONBOARDING -->
+  <div id="screenIntro" class="card">
+    <h1>城市方向判断 · 24 题</h1>
+    <p style="color:var(--muted); margin-top:4px;">
+      请使用自选代号。答题进度保存在本机，完成后可自行复制结果码交回。
+    </p>
+
+    <div class="grid-intro">
+      <div class="step-box">
+        <h3>① 出发前看四周</h3>
+        <p style="font-size:14px; color:var(--muted); margin:0;">
+          一开始你站在<strong>起点站</strong>，给你看一圈你前后左右（5 张图）长啥样。点击小图可切换，双击可放大。
+        </p>
+      </div>
+      <div class="step-box">
+        <h3>② 移动到终点站</h3>
+        <p style="font-size:14px; color:var(--muted); margin:0;">
+          然后你<strong>坐车（看 12 张窗外图）</strong>或<strong>直接被瞬移（无乘车图）</strong>到了<strong>终点站</strong>下车（6 题瞬移 + 6 题坐车穿插共 4 节）。
+        </p>
+      </div>
+      <div class="step-box" style="border-color:#16a34a; background:#f0fdf4;">
+        <h3 style="color:#15803d;">③ 指回【起点站】在你哪边</h3>
+        <p style="font-size:14px; color:#14532d; margin:0;">
+          现在你站在终点站，<strong>绿框图就是你此刻眼睛正前方看到的画面（圆盘正上方 0° ↑）</strong>。<br>
+          请在圆盘上点出：<strong>刚才出发的【起点站】现在在你身体的哪一边？</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label style="font-size:14px; font-weight:700;">你的昵称 / 代号：</label><br>
+        <input type="text" id="inpName" placeholder="例如：P1 / P2 / 小张" style="width:210px;">
+      </div>
+      <div>
+        <label style="font-size:14px; font-weight:700;">测试卷别（按朋友提醒选择即可）：</label><br>
+        <select id="selForm">
+          <option value="AUTO">自动按代号分配 (推荐)</option>
+          <option value="A">A 卷 (24题)</option>
+          <option value="B">B 卷 (24题)</option>
+          <option value="C">C 卷 (24题)</option>
+          <option value="D">D 卷 (24题)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:14px; font-weight:700;">地图熟悉度（请如实选择）：</label><br>
+        <select id="selFamiliar">
+          <option value="no">我此前从未玩过或见过这座城市地图（陌生被试）</option>
+          <option value="yes">我熟悉或参与制作过这座城市地图（熟图对照）</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startOrResumeQuiz(false)">🧭 先做 15 秒新手小练习，再开始正式题（共 24 题）</button>
+      <button class="btn btn-outline" id="btnResumeSaved" style="display:none;" onclick="startOrResumeQuiz(true)">🔄 继续上次未完成的进度</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1.5: MANDATORY 2-STEP INTERACTIVE COMPREHENSION GATE -->
+  <div id="screenTutorial" class="card" style="display:none;">
+    <div class="tut-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="lblTutBadge" class="badge badge-ride">🧭 15 秒必过新手小练习（第 1 / 2 题）</span>
+        <button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="backToHome()">🏠 首页</button>
+      </div>
+      <h2 id="lblTutTitle" style="font-size:18px; text-align:left; margin-bottom:6px;"></h2>
+      <p id="lblTutDesc" style="font-size:14px; color:var(--muted); text-align:left; margin:0 0 8px 0;"></p>
+
+      <div class="tut-diagram">
+        <!-- Step 1 Cartoon: Walk straight ahead without turning -->
+        <svg id="tutCartoon1" viewBox="0 0 300 155" style="width:100%; height:auto; display:block;">
+          <rect x="0" y="0" width="300" height="155" fill="#f8fafc"/>
+          <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">🏢 眼前大楼（此刻正前方 0° ↑）</text>
+          <!-- Vision cone pointing UP -->
+          <path d="M 150 52 L 122 24 L 178 24 Z" fill="#16a34a" fill-opacity="0.18"/>
+          <line x1="150" y1="118" x2="150" y2="66" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>
+          <polygon points="150,60 144,70 156,70" fill="#2563eb"/>
+          <text x="218" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">往前直走 100 米</text>
+          <text x="218" y="106" text-anchor="middle" font-size="11" fill="#475569">（到达后没转身）</text>
+          <!-- Avatar at destination -->
+          <polygon points="150,35 143,45 157,45" fill="#15803d"/>
+          <circle cx="150" cy="52" r="11" fill="#0f172a" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="150" y="56" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">你</text>
+          <!-- Origin flag at bottom -->
+          <circle cx="150" cy="132" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="150" y="137" text-anchor="middle" font-size="14">🚩</text>
+          <text x="222" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">出发的起点站</text>
+        </svg>
+
+        <!-- Step 2 Cartoon: Walk straight, then turn RIGHT 90 deg at destination -->
+        <svg id="tutCartoon2" viewBox="0 0 300 155" style="width:100%; height:auto; display:none;">
+          <rect x="0" y="0" width="300" height="155" fill="#f8fafc"/>
+          <!-- Vision cone pointing RIGHT -->
+          <path d="M 105 52 L 175 26 L 175 78 Z" fill="#16a34a" fill-opacity="0.18"/>
+          <text x="234" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">🌲 路边大树</text>
+          <text x="234" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">（此刻正前方 0° ↑）</text>
+          <!-- Path up -->
+          <line x1="105" y1="118" x2="105" y2="66" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>
+          <polygon points="105,60 99,70 111,70" fill="#2563eb"/>
+          <text x="50" y="96" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="bold">先往前直走</text>
+          <!-- Curved turn right indicator -->
+          <text x="105" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#d97706">到达后 ↻ 原地右转 90°</text>
+          <!-- Avatar facing RIGHT -->
+          <polygon points="124,52 114,45 114,59" fill="#15803d"/>
+          <circle cx="105" cy="52" r="11" fill="#0f172a" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="105" y="56" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">你</text>
+          <!-- Origin flag at bottom -->
+          <circle cx="105" cy="132" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="105" y="137" text-anchor="middle" font-size="14">🚩</text>
+          <text x="180" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">出发的起点站</text>
+        </svg>
+      </div>
+
+      <svg id="tutCompassSvg" viewBox="-198 -178 396 356">
+        <circle cx="0" cy="0" r="136" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="0" cy="0" r="95" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="-136" x2="0" y2="136" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="-136" y1="0" x2="136" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M 0 0 L -38 -130 A 136 136 0 0 1 38 -130 Z" fill="#16a34a" fill-opacity="0.10"/>
+        <text id="lblTutForward" x="0" y="-150" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">↑ 正前方 0° (此刻眼前画面)</text>
+        <text x="166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正右 +90°</text>
+        <text x="0" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">↓ 正后方 ±180°</text>
+        <text x="-166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正左 -90°</text>
+        <g id="tutPointerGroup" style="display:none;">
+          <line id="tutPtrLine" x1="0" y1="0" x2="0" y2="-122" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <circle id="tutPtrKnob" cx="0" cy="-126" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+        </g>
+        <polygon points="0,-20 -8,-6 8,-6" fill="#15803d"/>
+        <circle cx="0" cy="2" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+        <text x="0" y="6" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">你</text>
+      </svg>
+
+      <div id="lblTutReadout" class="angle-readout" style="font-size:18px;">请在上方圆盘点击【🚩红旗起点】在你哪边</div>
+      <div id="tutFeedback" class="tut-feedback"></div>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button id="btnTutCheck" class="btn btn-primary" disabled onclick="checkTutorialAnswer()">验证练习答案 →</button>
+        <button id="btnTutNext" class="btn btn-green" style="display:none;" onclick="advanceTutorial()"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: ACTIVE QUIZ -->
+
+<div id="screenTrialLoading" class="card" style="display:none;margin-top:16px;padding:24px;text-align:center;">
+  <p id="trialLoadingMessage" role="status">正在加载本题图片…</p>
+  <button type="button" id="retryTrialImages" class="btn btn-outline" style="display:none;" onclick="renderCurrentTrial()">重试</button>
+</div>
+<div id="screenQuiz" style="display:none;">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <strong id="lblProgress" style="font-size:16px;">第 1 / 24 题</strong>
+        <span id="lblModeBadge" class="badge badge-tp">第 1/4 节：瞬移 (1–6题)</span>
+        <span id="lblParticipantTag" style="font-size:13px; color:var(--muted);"></span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="prog-track"><div id="progFill" class="prog-fill" style="width:3%;"></div></div>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" id="btnPrev" onclick="goPrev()">← 上一题</button>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="backToHome()">🏠 首页</button>
+      </div>
+    </div>
+
+    <div class="quiz-grid">
+      <!-- Left: Visual Observations -->
+      <div class="card" style="padding:16px;">
+        <div class="target-banner">
+          🎯 <strong>本题要指回的【起点】视觉特征：</strong><span id="lblTargetZh"></span>
+        </div>
+
+        <!-- Step 1: Origin 5-frame strip -->
+        <div class="obs-section">
+          <div class="obs-title">
+            <span>① 出发前：你在【起点站】依次看到的 5 张画面（点击小图切换，双击放大）</span>
+            <button class="btn btn-outline" style="padding:3px 10px; font-size:12px;" onclick="playOriginScan()">▶ 自动环视起点</button>
+          </div>
+          <div class="orig-strip" id="origStrip"></div>
+        </div>
+
+        <!-- Dual side-by-side main preview: Selected Origin View vs Current Arrival View -->
+        <div class="dual-viewers">
+          <div class="viewer-box">
+            <div class="viewer-hdr">
+              <span id="lblLeftViewerHdr">起点画面预览：#1 初始正前 (0°)</span>
+              <span style="font-weight:400; opacity:0.8; cursor:pointer;" onclick="zoomImg(document.getElementById('imgLeftMain').src)">🔍 放大</span>
+            </div>
+            <img id="imgLeftMain" src="" alt="Origin view" ondblclick="zoomImg(this.src)">
+          </div>
+
+          <div class="viewer-box arrival-highlight">
+            <div class="viewer-hdr">
+              <span>③ 当前终点站画面（你的正前方 = 0° ↑）</span>
+              <span style="font-weight:400; opacity:0.9; cursor:pointer;" onclick="zoomImg(document.getElementById('imgArrival').src)">🔍 放大</span>
+            </div>
+            <img id="imgArrival" src="" alt="Arrival view" ondblclick="zoomImg(this.src)">
+          </div>
+        </div>
+
+        <!-- Step 2: Transit Section -->
+        <div class="obs-section" style="margin-top:14px; margin-bottom:0;">
+          <div class="obs-title">
+            <span>② 乘车移动过程（从起点 → 当前终点）</span>
+            <div id="rideControls" style="display:none; gap:6px;">
+              <button class="btn btn-primary" style="padding:4px 12px; font-size:12px;" onclick="playTransit()">▶ 播放 12 帧乘车窗外画面</button>
+            </div>
+          </div>
+
+          <div id="boxTransitNone" class="mode-placeholder mp-tp" style="display:none;">
+            ⚡ <strong>瞬移模式（无乘车画面）：</strong>你从起点被直接传送到了上方绿框所示的终点位置。
+          </div>
+
+          <div id="boxTransitBlind" class="mode-placeholder mp-blind" style="display:none;">
+            🕶️ <strong>遮光乘车（共 12 帧全黑车窗）：</strong>你在车上坐了一程，但车窗完全黑屏，途中无法看到窗外任何景物。
+          </div>
+
+          <div id="boxTransitRide" style="display:none;">
+            <div class="viewer-box" style="max-width:560px; margin:0 auto;">
+              <div class="viewer-hdr" style="background:#1d4ed8;">
+                <span id="lblTransitHdr">乘车窗外连续画面：第 1 / 12 帧</span>
+                <span id="lblRideWatched" style="font-size:11px;">可播放或逐张查看</span>
+              </div>
+              <img id="imgTransitMain" src="" alt="Transit window frame" ondblclick="zoomImg(this.src)">
+            </div>
+            <div class="transit-strip" id="transitStrip"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Egocentric Compass Dial -->
+      <div class="card compass-panel" style="padding:16px;">
+        <h3 style="font-size:16px; margin-bottom:4px;">🧭 请指出【起点站】现在在你哪个方向？</h3>
+        <div class="compass-ref-bar">
+          <img id="imgCompassArrivalRef" src="" alt="Current forward view" onclick="zoomImg(this.src)">
+          <div style="text-align:left; font-size:12px; line-height:1.35; color:#14532d;">
+            <strong>↑ 圆盘正上方 0° = 左图你眼前的终点画面</strong><br>
+            <span style="color:#166534;">点小图可放大 · 请在圆盘点出【起点站】在你哪边</span>
+          </div>
+        </div>
+
+        <svg id="compassSvg" viewBox="-198 -178 396 356">
+          <circle cx="0" cy="0" r="136" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="0" cy="0" r="95" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="0" cy="0" r="50" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+          <!-- Crosshairs -->
+          <line x1="0" y1="-136" x2="0" y2="136" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="-136" y1="0" x2="136" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="-96" y1="-96" x2="96" y2="96" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="-96" y1="96" x2="96" y2="-96" stroke="#e2e8f0" stroke-width="1"/>
+          <g id="compassTicks"></g>
+
+          <!-- Forward View Cone (Green subtle wedge pointing UP = 0 deg) -->
+          <path d="M 0 0 L -38 -130 A 136 136 0 0 1 38 -130 Z" fill="#16a34a" fill-opacity="0.09"/>
+          <text x="0" y="-150" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">↑ 正前方 0° (当前终点画面)</text>
+          <text x="166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正右 +90°</text>
+          <text x="0" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">↓ 正后方 ±180°</text>
+          <text x="-166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正左 -90°</text>
+
+          <!-- Diagonal helper labels -->
+          <text x="108" y="-104" text-anchor="middle" font-size="10" fill="#64748b">+45° 右前</text>
+          <text x="110" y="114" text-anchor="middle" font-size="10" fill="#64748b">+135° 右后</text>
+          <text x="-110" y="114" text-anchor="middle" font-size="10" fill="#64748b">-135° 左后</text>
+          <text x="-108" y="-104" text-anchor="middle" font-size="10" fill="#64748b">-45° 左前</text>
+
+          <!-- User Selection Ray (hidden until clicked) -->
+          <g id="pointerGroup" style="display:none;">
+            <line id="ptrLine" x1="0" y1="0" x2="0" y2="-122" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+            <circle id="ptrKnob" cx="0" cy="-126" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+          </g>
+
+          <!-- Center Avatar Head facing UP (0 deg) -->
+          <polygon points="0,-20 -8,-6 8,-6" fill="#15803d"/>
+          <circle cx="0" cy="2" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+          <text x="0" y="6" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">你</text>
+        </svg>
+
+        <div id="lblAngleReadout" class="angle-readout">请在上方圆盘点击方向</div>
+
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="nudgeAngle(-15)">↺ 左偏 15°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(-5)">-5°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(5)">+5°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(15)">右偏 15° ↻</button>
+        </div>
+
+        <div id="rideGateHint" style="display:none; font-size:12px; color:#b45309; background:#fffbeb; padding:6px; border-radius:6px; margin-bottom:8px;">
+          ⏳ 请先观看完左侧 12 帧乘车画面（正在自动播放…）后再提交
+        </div>
+
+        <button id="btnSubmitTrial" class="btn btn-primary" style="width:100%; padding:12px;" disabled onclick="submitCurrentTrial()">
+          确认方向并进入下一题 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: COMPLETION & EXPORT -->
+  <div id="screenDone" class="card" style="display:none; text-align:center; padding:32px 20px;">
+    <h1 style="color:var(--green);">🎉 全部 24 题盲测完成！辛苦啦！</h1>
+    <p id="lblDoneSummary" style="color:var(--muted); font-size:15px; margin-bottom:20px;"></p>
+
+    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn btn-primary" onclick="downloadResultJson()">📥 方式一：下载结果文件 (.json) 发给朋友</button>
+      <button class="btn btn-green" onclick="copyResultCode()">📋 方式二：一键复制结果码（直接粘贴微信发回）</button>
+    </div>
+    <div id="lblCopyToast" style="color:var(--green); font-weight:700; font-size:14px; min-height:22px;"></div>
+
+    <div style="max-width:760px; margin:8px auto 0 auto; text-align:left;">
+      <label style="font-size:13px; font-weight:700; color:var(--muted);">结果码文本框（如果手机端不好下载文件，全选复制下面整段文字微信发回即可）：</label>
+      <textarea id="txtResultCode" class="code-out" readonly onclick="this.select()"></textarea>
+    </div>
+
+    <div style="margin-top:20px;">
+      <button class="btn btn-outline" style="font-size:13px;" onclick="resetForNewPerson()">🔁 清空并让下一位朋友在同一台电脑测试</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Fullscreen Zoom Modal -->
+<div id="zoomModal" class="modal-zoom" onclick="this.style.display='none'">
+  <img id="zoomModalImg" src="" alt="Zoomed frame">
+</div>
+
+<script>
+const SIW_DATA = {"version":"siw_sparse24_neutral_v1","forms":{"A":[{"h":"H_ba90cd9e519808","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F005","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_e944367cd87c14","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F011","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_fcff7457d2243f","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F012","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_5d2e5917d6cd09","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F018","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_5980093a60dfda","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F019","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_ad947649f8415f","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F020","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_c196dd4190dc89","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F021","F022","F023","F024","F025","F026","F027","F028","F029","F030","F031","F032"],"a":"F005","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_babb21d0d5eefc","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F033","F034","F035","F036","F037","F038","F039","F040","F041","F042","F043","F044"],"a":"F011","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_447e8eb9bee917","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F045","F046","F047","F048","F049","F050","F051","F052","F053","F054","F055","F056"],"a":"F012","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_39f3717caa8d73","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F057","F058","F059","F060","F061","F062","F063","F064","F065","F066","F067","F068"],"a":"F018","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_502db32fac4ed4","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F069","F070","F071","F072","F073","F074","F075","F076","F077","F078","F079","F080"],"a":"F019","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_0dfc0d79a6f987","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F081","F082","F083","F084","F085","F086","F087","F088","F089","F090","F091","F092"],"a":"F020","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_7a941d92b8f3d8","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F098","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_e61f7f9da05ee7","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F104","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_91295f9f89398c","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F105","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_bd49fee3e0499a","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F106","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_21ee7f1ae85ca0","g":2,"m":"teleport","o":["F107","F108","F109","F110","F111"],"t":[],"a":"F106","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_f6d47922cafd38","g":2,"m":"teleport","o":["F112","F113","F114","F115","F116"],"t":[],"a":"F117","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"},{"h":"H_fa675ea27217f4","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F118","F119","F120","F121","F122","F123","F124","F125","F126","F127","F128","F129"],"a":"F098","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_f5e1086e142b7f","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F130","F131","F132","F133","F134","F135","F136","F137","F138","F139","F140","F141"],"a":"F104","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_d8addf6a95d709","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F142","F143","F144","F145","F146","F147","F148","F149","F150","F151","F152","F153"],"a":"F105","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_f863399a31dcda","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F154","F155","F156","F157","F158","F159","F160","F161","F162","F163","F164","F165"],"a":"F106","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_61f7aebcd47cf3","g":2,"m":"ride","o":["F107","F108","F109","F110","F111"],"t":["F166","F167","F168","F169","F170","F171","F172","F173","F174","F175","F176","F177"],"a":"F106","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_5088c9c6590740","g":2,"m":"ride","o":["F112","F113","F114","F115","F116"],"t":["F178","F179","F180","F181","F182","F183","F184","F185","F186","F187","F188","F189"],"a":"F117","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"}],"B":[{"h":"H_d435375d96f164","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F018","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_b1e40f3851d4a1","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F190","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_85a198c5f1df76","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F011","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_d0f0a32214de6f","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F191","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_54479b17b9dc0c","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F192","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_ea53fd949d2b20","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F193","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_723b4ad87a1494","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F021","F022","F023","F024","F025","F026","F027","F028","F029","F030","F031","F032"],"a":"F018","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_8486731c353f20","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F033","F034","F035","F036","F037","F038","F039","F040","F041","F042","F043","F044"],"a":"F190","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_40b04b45658ae7","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F045","F046","F047","F048","F049","F050","F051","F052","F053","F054","F055","F056"],"a":"F011","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_e9e5069c59494d","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F057","F058","F059","F060","F061","F062","F063","F064","F065","F066","F067","F068"],"a":"F191","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_953cf19a1648f0","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F069","F070","F071","F072","F073","F074","F075","F076","F077","F078","F079","F080"],"a":"F192","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_bb5ed9d52dc286","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F081","F082","F083","F084","F085","F086","F087","F088","F089","F090","F091","F092"],"a":"F193","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_bc4f5e9d38355b","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F194","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_b5a8e82bbf0b83","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F195","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_5d8da162a65a2f","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F196","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_db2102b2de0c50","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F197","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_727fdfd8335442","g":2,"m":"teleport","o":["F107","F108","F109","F110","F111"],"t":[],"a":"F197","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_a2dbf483c5ffb1","g":2,"m":"teleport","o":["F112","F113","F114","F115","F116"],"t":[],"a":"F198","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"},{"h":"H_5f58138f8536cb","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F118","F119","F120","F121","F122","F123","F124","F125","F126","F127","F128","F129"],"a":"F194","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_32a4011822dceb","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F130","F131","F132","F133","F134","F135","F136","F137","F138","F139","F140","F141"],"a":"F195","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_730622e774f65d","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F142","F143","F144","F145","F146","F147","F148","F149","F150","F151","F152","F153"],"a":"F196","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_7893931eeada0c","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F154","F155","F156","F157","F158","F159","F160","F161","F162","F163","F164","F165"],"a":"F197","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_fa5953ec5cbc14","g":2,"m":"ride","o":["F107","F108","F109","F110","F111"],"t":["F166","F167","F168","F169","F170","F171","F172","F173","F174","F175","F176","F177"],"a":"F197","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_bf882109c2906a","g":2,"m":"ride","o":["F112","F113","F114","F115","F116"],"t":["F178","F179","F180","F181","F182","F183","F184","F185","F186","F187","F188","F189"],"a":"F198","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"}],"C":[{"h":"H_afcd22487f2796","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F191","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_02b7861b68af7f","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F199","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_218861162f9a55","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F190","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_3480a9fd47370e","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F200","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_fb371388471e4e","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F201","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_d32432a6bb6f10","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F202","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_8c945e709ca819","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F021","F022","F023","F024","F025","F026","F027","F028","F029","F030","F031","F032"],"a":"F191","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_c2d24a448629a3","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F033","F034","F035","F036","F037","F038","F039","F040","F041","F042","F043","F044"],"a":"F199","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_598a3168473687","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F045","F046","F047","F048","F049","F050","F051","F052","F053","F054","F055","F056"],"a":"F190","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_4c5341f548f9e1","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F057","F058","F059","F060","F061","F062","F063","F064","F065","F066","F067","F068"],"a":"F200","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_b07eda77426d2f","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F069","F070","F071","F072","F073","F074","F075","F076","F077","F078","F079","F080"],"a":"F201","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_ae4387ebb4cc85","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F081","F082","F083","F084","F085","F086","F087","F088","F089","F090","F091","F092"],"a":"F202","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_bfdf8742547eab","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F203","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_3cf5fc47fc5bb5","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F105","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_8707f2da6baac5","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F104","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_a9efd81e6bc4ee","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F204","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_d14da16d962744","g":2,"m":"teleport","o":["F107","F108","F109","F110","F111"],"t":[],"a":"F204","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_c0e8aa394a5c43","g":2,"m":"teleport","o":["F112","F113","F114","F115","F116"],"t":[],"a":"F205","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"},{"h":"H_eff5c555092597","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F118","F119","F120","F121","F122","F123","F124","F125","F126","F127","F128","F129"],"a":"F203","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_26c25c47818d18","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F130","F131","F132","F133","F134","F135","F136","F137","F138","F139","F140","F141"],"a":"F105","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_6a352a4ecbfa41","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F142","F143","F144","F145","F146","F147","F148","F149","F150","F151","F152","F153"],"a":"F104","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_75da565d4f2457","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F154","F155","F156","F157","F158","F159","F160","F161","F162","F163","F164","F165"],"a":"F204","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_27a6ce02d4a6a5","g":2,"m":"ride","o":["F107","F108","F109","F110","F111"],"t":["F166","F167","F168","F169","F170","F171","F172","F173","F174","F175","F176","F177"],"a":"F204","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_0a4623b493a08a","g":2,"m":"ride","o":["F112","F113","F114","F115","F116"],"t":["F178","F179","F180","F181","F182","F183","F184","F185","F186","F187","F188","F189"],"a":"F205","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"}],"D":[{"h":"H_26e9b3e8e47ac1","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F200","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_3ea93780b53ff3","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F012","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_e7aa7a9149c95c","g":1,"m":"teleport","o":["F000","F001","F002","F003","F004"],"t":[],"a":"F199","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_7aa808bc41d419","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F005","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_8d0bc03e0a4a45","g":1,"m":"teleport","o":["F006","F007","F008","F009","F010"],"t":[],"a":"F206","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_e05bc421272989","g":1,"m":"teleport","o":["F013","F014","F015","F016","F017"],"t":[],"a":"F207","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_368f5d23f93dc6","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F021","F022","F023","F024","F025","F026","F027","F028","F029","F030","F031","F032"],"a":"F200","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_1e1d02b0e739b6","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F033","F034","F035","F036","F037","F038","F039","F040","F041","F042","F043","F044"],"a":"F012","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_56dbeea7039c41","g":1,"m":"ride","o":["F000","F001","F002","F003","F004"],"t":["F045","F046","F047","F048","F049","F050","F051","F052","F053","F054","F055","F056"],"a":"F199","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台","en":"the starting elevated rail platform framed by mid-rise apartment blocks and stairways"},{"h":"H_cb512523026337","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F057","F058","F059","F060","F061","F062","F063","F064","F065","F066","F067","F068"],"a":"F005","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_46febfa48d6146","g":1,"m":"ride","o":["F006","F007","F008","F009","F010"],"t":["F069","F070","F071","F072","F073","F074","F075","F076","F077","F078","F079","F080"],"a":"F206","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台","en":"the central elevated rail station platform overlooking the checkered tile plaza and pedestrian skybridge"},{"h":"H_7f1c36677b283e","g":1,"m":"ride","o":["F013","F014","F015","F016","F017"],"t":["F081","F082","F083","F084","F085","F086","F087","F088","F089","F090","F091","F092"],"a":"F207","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台","en":"the elevated rail station platform flanked by modern glass towers and wide leafy park grounds"},{"h":"H_6763817e1065c7","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F208","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_ee136d6ffef708","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F196","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_9591e34b304b2b","g":2,"m":"teleport","o":["F093","F094","F095","F096","F097"],"t":[],"a":"F195","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_d41a2522389052","g":2,"m":"teleport","o":["F099","F100","F101","F102","F103"],"t":[],"a":"F209","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_cd5e91205de204","g":2,"m":"teleport","o":["F107","F108","F109","F110","F111"],"t":[],"a":"F209","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_3f52806b77bcd8","g":2,"m":"teleport","o":["F112","F113","F114","F115","F116"],"t":[],"a":"F210","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"},{"h":"H_cc7eada9fbfc4f","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F118","F119","F120","F121","F122","F123","F124","F125","F126","F127","F128","F129"],"a":"F208","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_702a5d554ca1aa","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F130","F131","F132","F133","F134","F135","F136","F137","F138","F139","F140","F141"],"a":"F196","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_b1d41ad354261b","g":2,"m":"ride","o":["F093","F094","F095","F096","F097"],"t":["F142","F143","F144","F145","F146","F147","F148","F149","F150","F151","F152","F153"],"a":"F195","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场","en":"the street-level bus rotary plaza with checkered paving, glass shelter, and elevated walkway deck overhead"},{"h":"H_84ed29c863ab14","g":2,"m":"ride","o":["F099","F100","F101","F102","F103"],"t":["F154","F155","F156","F157","F158","F159","F160","F161","F162","F163","F164","F165"],"a":"F209","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站","en":"the tree-lined park entrance bus stop beside brick buildings and golden autumn park trees"},{"h":"H_dcf9fcadc0db32","g":2,"m":"ride","o":["F107","F108","F109","F110","F111"],"t":["F166","F167","F168","F169","F170","F171","F172","F173","F174","F175","F176","F177"],"a":"F209","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站","en":"the open waterfront bus stop along the coastal promenade and wave-breaker embankment"},{"h":"H_0bee22b61ac779","g":2,"m":"ride","o":["F112","F113","F114","F115","F116"],"t":["F178","F179","F180","F181","F182","F183","F184","F185","F186","F187","F188","F189"],"a":"F210","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站","en":"the street-level transit stop next to tall modern apartment facades and wide boulevard sidewalks"}]},"frames":{"F000":"frames/F000.webp","F001":"frames/F001.webp","F002":"frames/F002.webp","F003":"frames/F003.webp","F004":"frames/F004.webp","F005":"frames/F005.webp","F006":"frames/F006.webp","F007":"frames/F007.webp","F008":"frames/F008.webp","F009":"frames/F009.webp","F010":"frames/F010.webp","F011":"frames/F011.webp","F012":"frames/F012.webp","F013":"frames/F013.webp","F014":"frames/F014.webp","F015":"frames/F015.webp","F016":"frames/F016.webp","F017":"frames/F017.webp","F018":"frames/F018.webp","F019":"frames/F019.webp","F020":"frames/F020.webp","F021":"frames/F021.webp","F022":"frames/F022.webp","F023":"frames/F023.webp","F024":"frames/F024.webp","F025":"frames/F025.webp","F026":"frames/F026.webp","F027":"frames/F027.webp","F028":"frames/F028.webp","F029":"frames/F029.webp","F030":"frames/F030.webp","F031":"frames/F031.webp","F032":"frames/F032.webp","F033":"frames/F033.webp","F034":"frames/F034.webp","F035":"frames/F035.webp","F036":"frames/F036.webp","F037":"frames/F037.webp","F038":"frames/F038.webp","F039":"frames/F039.webp","F040":"frames/F040.webp","F041":"frames/F041.webp","F042":"frames/F042.webp","F043":"frames/F043.webp","F044":"frames/F044.webp","F045":"frames/F045.webp","F046":"frames/F046.webp","F047":"frames/F047.webp","F048":"frames/F048.webp","F049":"frames/F049.webp","F050":"frames/F050.webp","F051":"frames/F051.webp","F052":"frames/F052.webp","F053":"frames/F053.webp","F054":"frames/F054.webp","F055":"frames/F055.webp","F056":"frames/F056.webp","F057":"frames/F057.webp","F058":"frames/F058.webp","F059":"frames/F059.webp","F060":"frames/F060.webp","F061":"frames/F061.webp","F062":"frames/F062.webp","F063":"frames/F063.webp","F064":"frames/F064.webp","F065":"frames/F065.webp","F066":"frames/F066.webp","F067":"frames/F067.webp","F068":"frames/F068.webp","F069":"frames/F069.webp","F070":"frames/F070.webp","F071":"frames/F071.webp","F072":"frames/F072.webp","F073":"frames/F073.webp","F074":"frames/F074.webp","F075":"frames/F075.webp","F076":"frames/F076.webp","F077":"frames/F077.webp","F078":"frames/F078.webp","F079":"frames/F079.webp","F080":"frames/F080.webp","F081":"frames/F081.webp","F082":"frames/F082.webp","F083":"frames/F083.webp","F084":"frames/F084.webp","F085":"frames/F085.webp","F086":"frames/F086.webp","F087":"frames/F087.webp","F088":"frames/F088.webp","F089":"frames/F089.webp","F090":"frames/F090.webp","F091":"frames/F091.webp","F092":"frames/F092.webp","F093":"frames/F093.webp","F094":"frames/F094.webp","F095":"frames/F095.webp","F096":"frames/F096.webp","F097":"frames/F097.webp","F098":"frames/F098.webp","F099":"frames/F099.webp","F100":"frames/F100.webp","F101":"frames/F101.webp","F102":"frames/F102.webp","F103":"frames/F103.webp","F104":"frames/F104.webp","F105":"frames/F105.webp","F106":"frames/F106.webp","F107":"frames/F107.webp","F108":"frames/F108.webp","F109":"frames/F109.webp","F110":"frames/F110.webp","F111":"frames/F111.webp","F112":"frames/F112.webp","F113":"frames/F113.webp","F114":"frames/F114.webp","F115":"frames/F115.webp","F116":"frames/F116.webp","F117":"frames/F117.webp","F118":"frames/F118.webp","F119":"frames/F119.webp","F120":"frames/F120.webp","F121":"frames/F121.webp","F122":"frames/F122.webp","F123":"frames/F123.webp","F124":"frames/F124.webp","F125":"frames/F125.webp","F126":"frames/F126.webp","F127":"frames/F127.webp","F128":"frames/F128.webp","F129":"frames/F129.webp","F130":"frames/F130.webp","F131":"frames/F131.webp","F132":"frames/F132.webp","F133":"frames/F133.webp","F134":"frames/F134.webp","F135":"frames/F135.webp","F136":"frames/F136.webp","F137":"frames/F137.webp","F138":"frames/F138.webp","F139":"frames/F139.webp","F140":"frames/F140.webp","F141":"frames/F141.webp","F142":"frames/F142.webp","F143":"frames/F143.webp","F144":"frames/F144.webp","F145":"frames/F145.webp","F146":"frames/F146.webp","F147":"frames/F147.webp","F148":"frames/F148.webp","F149":"frames/F149.webp","F150":"frames/F150.webp","F151":"frames/F151.webp","F152":"frames/F152.webp","F153":"frames/F153.webp","F154":"frames/F154.webp","F155":"frames/F155.webp","F156":"frames/F156.webp","F157":"frames/F157.webp","F158":"frames/F158.webp","F159":"frames/F159.webp","F160":"frames/F160.webp","F161":"frames/F161.webp","F162":"frames/F162.webp","F163":"frames/F163.webp","F164":"frames/F164.webp","F165":"frames/F165.webp","F166":"frames/F166.webp","F167":"frames/F167.webp","F168":"frames/F168.webp","F169":"frames/F169.webp","F170":"frames/F170.webp","F171":"frames/F171.webp","F172":"frames/F172.webp","F173":"frames/F173.webp","F174":"frames/F174.webp","F175":"frames/F175.webp","F176":"frames/F176.webp","F177":"frames/F177.webp","F178":"frames/F178.webp","F179":"frames/F179.webp","F180":"frames/F180.webp","F181":"frames/F181.webp","F182":"frames/F182.webp","F183":"frames/F183.webp","F184":"frames/F184.webp","F185":"frames/F185.webp","F186":"frames/F186.webp","F187":"frames/F187.webp","F188":"frames/F188.webp","F189":"frames/F189.webp","F190":"frames/F190.webp","F191":"frames/F191.webp","F192":"frames/F192.webp","F193":"frames/F193.webp","F194":"frames/F194.webp","F195":"frames/F195.webp","F196":"frames/F196.webp","F197":"frames/F197.webp","F198":"frames/F198.webp","F199":"frames/F199.webp","F200":"frames/F200.webp","F201":"frames/F201.webp","F202":"frames/F202.webp","F203":"frames/F203.webp","F204":"frames/F204.webp","F205":"frames/F205.webp","F206":"frames/F206.webp","F207":"frames/F207.webp","F208":"frames/F208.webp","F209":"frames/F209.webp","F210":"frames/F210.webp"}};
+const STORAGE_KEY = SIW_DATA.version + "_state";
+const ORIG_LABELS = ["1. 正前 (0°)", "2. 右转 90°", "3. 后方 180°", "4. 左方 270°", "5. 沿第 4 张的朝向前进"];
+
+let state = null;
+let curAngle = null;
+let tutStep = 1;
+let tutAngle = null;
+let tutStepPassed = false;
+let transitTimer = null;
+let origTimer = null;
+let curTransitIdx = 0;
+let rideUnlocked = true;
+const viewedTransitFrames = new Set();
+let trialShownPerf = 0;
+
+// Draw 15-degree ticks on compass
+(function initCompassTicks() {
+  const g = document.getElementById("compassTicks");
+  for (let deg = -165; deg <= 180; deg += 15) {
+    const rad = deg * Math.PI / 180;
+    const isMajor = (deg % 45 === 0);
+    const r1 = isMajor ? 124 : 129;
+    const r2 = 136;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", (r1 * Math.sin(rad)).toFixed(1));
+    line.setAttribute("y1", (-r1 * Math.cos(rad)).toFixed(1));
+    line.setAttribute("x2", (r2 * Math.sin(rad)).toFixed(1));
+    line.setAttribute("y2", (-r2 * Math.cos(rad)).toFixed(1));
+    line.setAttribute("stroke", isMajor ? "#64748b" : "#cbd5e1");
+    line.setAttribute("stroke-width", isMajor ? "2" : "1");
+    g.appendChild(line);
+  }
+})();
+
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededShuffle(arr, seedInt) {
+  const a = arr.slice();
+  let s = (seedInt || 123456789) >>> 0;
+  function nextRand() {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >>> 17; s >>>= 0;
+    s ^= s << 5; s >>>= 0;
+    return (s >>> 0) / 4294967296;
+  }
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function wrap180(deg) {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (d <= -180) d = 180;
+  return Math.round(d * 2) / 2; // 0.5 deg precision
+}
+
+function describeAngleZh(deg) {
+  const ad = Math.abs(deg);
+  let dir = "";
+  if (ad <= 12) dir = "正前方";
+  else if (ad >= 168) dir = "正后方";
+  else if (deg > 12 && deg < 78) dir = "右前方";
+  else if (deg >= 78 && deg <= 102) dir = "正右方";
+  else if (deg > 102 && deg < 168) dir = "右后方";
+  else if (deg < -12 && deg > -78) dir = "左前方";
+  else if (deg <= -78 && deg >= -102) dir = "正左方";
+  else dir = "左后方";
+  const signStr = deg > 0 ? `+${deg.toFixed(1)}°` : `${deg.toFixed(1)}°`;
+  return `${dir} (${signStr})`;
+}
+
+// Check saved progress on load
+window.addEventListener("DOMContentLoaded", () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.items && saved.curIdx < saved.items.length) {
+        const btn = document.getElementById("btnResumeSaved");
+        btn.style.display = "inline-block";
+        btn.textContent = saved.tutorialPassed
+          ? `🔄 继续上次进度（${saved.participantId} · 第 ${saved.curIdx + 1}/${saved.items.length} 题）`
+          : `🔄 继续上次进度（${saved.participantId} · 待完成新手练习）`;
+      }
+    }
+  } catch (e) {}
+});
+
+function startOrResumeQuiz(resume) {
+  if (resume) {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } else {
+    const nameRaw = document.getElementById("inpName").value.trim();
+    if (!nameRaw) {
+      alert("请先填写你的昵称或代号（例如：P1 或 小张）！");
+      document.getElementById("inpName").focus();
+      return;
+    }
+    let formChoice = document.getElementById("selForm").value;
+    const formKeys = ["A", "B", "C", "D"];
+    if (formChoice === "AUTO") {
+      // Deterministic assignment if trailing digit 1..4, else hash
+      const m = nameRaw.match(/(\d+)$/);
+      if (m) {
+        formChoice = formKeys[(Number(m[1].slice(-2)) + 3) % 4];
+      } else {
+        formChoice = formKeys[hashStr(nameRaw) % 4];
+      }
+    }
+    const rawItems = SIW_DATA.forms[formChoice];
+    const g1Tp = seededShuffle(rawItems.filter(x => x.g === 1 && x.m === "teleport"), hashStr(nameRaw + "|g1tp"));
+    const g1Rd = seededShuffle(rawItems.filter(x => x.g === 1 && x.m === "ride"), hashStr(nameRaw + "|g1rd"));
+    const g2Tp = seededShuffle(rawItems.filter(x => x.g === 2 && x.m === "teleport"), hashStr(nameRaw + "|g2tp"));
+    const g2Rd = seededShuffle(rawItems.filter(x => x.g === 2 && x.m === "ride"), hashStr(nameRaw + "|g2rd"));
+    const ordered = g1Tp.concat(g1Rd, g2Tp, g2Rd);
+
+    state = {
+      version: SIW_DATA.version,
+      participantId: nameRaw,
+      formId: formChoice,
+      mapFamiliar: document.getElementById("selFamiliar").value === "yes",
+      tutorialPassed: false,
+      tutorialAttempts: 0,
+      startedAtUtc: new Date().toISOString(),
+      completedAtUtc: null,
+      userAgent: navigator.userAgent,
+      screenSize: `${window.innerWidth}x${window.innerHeight}`,
+      curIdx: 0,
+      items: ordered,
+      responses: new Array(ordered.length).fill(null)
+    };
+    saveState();
+  }
+
+  document.getElementById("screenIntro").style.display = "none";
+  document.getElementById("screenDone").style.display = "none";
+  if (!state.tutorialPassed) {
+    document.getElementById("screenQuiz").style.display = "none";
+    document.getElementById("screenTutorial").style.display = "block";
+    initTutorialStep(1);
+  } else {
+    document.getElementById("screenTutorial").style.display = "none";
+    document.getElementById("screenQuiz").style.display = "block";
+    renderCurrentTrial();
+  }
+}
+
+function initTutorialStep(step) {
+  tutStep = step;
+  tutAngle = null;
+  tutStepPassed = false;
+  document.getElementById("tutPointerGroup").style.display = "none";
+  document.getElementById("lblTutReadout").textContent = "请在上方圆盘点击【🚩红旗起点】在你哪边";
+  const fb = document.getElementById("tutFeedback");
+  fb.style.display = "none";
+  fb.className = "tut-feedback";
+  fb.textContent = "";
+  const btnCheck = document.getElementById("btnTutCheck");
+  btnCheck.style.display = "inline-block";
+  btnCheck.disabled = true;
+  document.getElementById("btnTutNext").style.display = "none";
+
+  if (step === 1) {
+    document.getElementById("lblTutBadge").textContent = "🧭 15 秒必过新手小练习（第 1 / 2 题）";
+    document.getElementById("lblTutTitle").textContent = "练习 1：从【🚩起点】往前直走到达终点（没转身）";
+    document.getElementById("lblTutDesc").textContent = "你此刻面朝正前方（0° ↑ 看着🏢大楼）。请问刚才出发的【🚩红旗起点】现在在你身体的哪一边？";
+    document.getElementById("lblTutForward").textContent = "↑ 正前方 0° (此刻看着🏢大楼)";
+    document.getElementById("tutCartoon1").style.display = "block";
+    document.getElementById("tutCartoon2").style.display = "none";
+  } else {
+    document.getElementById("lblTutBadge").textContent = "🧭 15 秒必过新手小练习（第 2 / 2 题）";
+    document.getElementById("lblTutTitle").textContent = "练习 2：到达终点后，原地【向右转了 90°】";
+    document.getElementById("lblTutDesc").textContent = "现在你正前方（圆盘 0° ↑）正对着🌲大树。请问刚才出发的【🚩红旗起点】现在在你身体的哪一边？";
+    document.getElementById("lblTutForward").textContent = "↑ 正前方 0° (此刻看着🌲大树)";
+    document.getElementById("tutCartoon1").style.display = "none";
+    document.getElementById("tutCartoon2").style.display = "block";
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setTutAngle(deg) {
+  tutAngle = wrap180(deg);
+  const rad = tutAngle * Math.PI / 180;
+  document.getElementById("tutPointerGroup").style.display = "block";
+  document.getElementById("tutPtrLine").setAttribute("x2", (122 * Math.sin(rad)).toFixed(1));
+  document.getElementById("tutPtrLine").setAttribute("y2", (-122 * Math.cos(rad)).toFixed(1));
+  document.getElementById("tutPtrKnob").setAttribute("cx", (126 * Math.sin(rad)).toFixed(1));
+  document.getElementById("tutPtrKnob").setAttribute("cy", (-126 * Math.cos(rad)).toFixed(1));
+  document.getElementById("lblTutReadout").textContent = `你的选择：${describeAngleZh(tutAngle)}`;
+  if (!tutStepPassed) {
+    document.getElementById("btnTutCheck").disabled = false;
+  }
+}
+
+(function bindTutCompassEvents() {
+  const svg = document.getElementById("tutCompassSvg");
+  let dragging = false;
+  function updateFromEvent(ev) {
+    const rect = svg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 8) return;
+    setTutAngle(Math.atan2(dx, -dy) * 180 / Math.PI);
+  }
+  svg.addEventListener("pointerdown", (ev) => {
+    dragging = true;
+    svg.setPointerCapture(ev.pointerId);
+    updateFromEvent(ev);
+  });
+  svg.addEventListener("pointermove", (ev) => { if (dragging) updateFromEvent(ev); });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
+function checkTutorialAnswer() {
+  if (tutAngle === null) return;
+  const fb = document.getElementById("tutFeedback");
+  const btnCheck = document.getElementById("btnTutCheck");
+  const btnNext = document.getElementById("btnTutNext");
+  fb.style.display = "block";
+  if (tutStep === 1) {
+    const err = Math.abs(wrap180(tutAngle - 180));
+    if (err <= 35) {
+      tutStepPassed = true;
+      fb.className = "tut-feedback tut-fb-ok";
+      fb.textContent = "✅ 完全正确！正上方 0° 是你现在面朝的方向，刚才出发的红旗就在你正背后（±180°）！";
+      btnCheck.style.display = "none";
+      btnNext.textContent = "✅ 答对啦！进入练习 2 / 2 →";
+      btnNext.style.display = "inline-block";
+    } else {
+      state.tutorialAttempts = (state.tutorialAttempts || 0) + 1;
+      saveState();
+      fb.className = "tut-feedback tut-fb-err";
+      fb.textContent = "❌ 还没对哦：正上方 0° 是你现在眼睛看着🏢大楼的方向，【🚩红旗起点】已经被你甩在正背后啦！请点击圆盘最下方的【↓ 正后方 ±180°】重试~";
+    }
+  } else {
+    const err = Math.abs(wrap180(tutAngle - 90));
+    if (err <= 35) {
+      tutStepPassed = true;
+      state.tutorialPassed = true;
+      saveState();
+      fb.className = "tut-feedback tut-fb-ok";
+      fb.textContent = "练习完成。正式题也按终点画面的正前方判断起点方向。";
+      btnCheck.style.display = "none";
+      btnNext.textContent = "🚀 立即进入正式第 1 题 →";
+      btnNext.style.display = "inline-block";
+    } else {
+      state.tutorialAttempts = (state.tutorialAttempts || 0) + 1;
+      saveState();
+      fb.className = "tut-feedback tut-fb-err";
+      fb.textContent = "❌ 再想一下：你原本背对红旗，到达终点后原地向右转 90° 面向🌲大树，原本在背后的红旗就转到你的【右手边】啦！请点击圆盘右侧的【正右 +90°】重试~";
+    }
+  }
+}
+
+function advanceTutorial() {
+  if (tutStep === 1) {
+    initTutorialStep(2);
+  } else {
+    document.getElementById("screenTutorial").style.display = "none";
+    document.getElementById("screenQuiz").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderCurrentTrial();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function stopTimers() {
+  if (transitTimer) { clearInterval(transitTimer); transitTimer = null; }
+  if (origTimer) { clearInterval(origTimer); origTimer = null; }
+}
+
+function selectOriginThumb(idx) {
+  const item = state.items[state.curIdx];
+  const fid = item.o[idx];
+  document.getElementById("imgLeftMain").src = SIW_DATA.frames[fid];
+  document.getElementById("lblLeftViewerHdr").textContent = `起点画面预览：${ORIG_LABELS[idx]}`;
+  const nodes = document.querySelectorAll(".orig-item");
+  nodes.forEach((el, i) => el.classList.toggle("active", i === idx));
+}
+
+function playOriginScan() {
+  stopTimers();
+  let k = 0;
+  selectOriginThumb(0);
+  origTimer = setInterval(() => {
+    k++;
+    if (k >= 5) {
+      clearInterval(origTimer); origTimer = null;
+      return;
+    }
+    selectOriginThumb(k);
+  }, 650);
+}
+
+function selectTransitThumb(idx) {
+  const item = state.items[state.curIdx];
+  curTransitIdx = idx;
+  document.getElementById("imgTransitMain").src = SIW_DATA.frames[item.t[idx]];
+  document.getElementById("lblTransitHdr").textContent = `乘车窗外连续画面：第 ${idx + 1} / ${item.t.length} 帧`;
+  const dots = document.querySelectorAll(".t-dot");
+  dots.forEach((el, i) => el.classList.toggle("active", i === idx));
+  viewedTransitFrames.add(idx);
+  if (viewedTransitFrames.size === item.t.length) {
+    unlockRideSubmission();
+  }
+}
+
+function unlockRideSubmission() {
+  rideUnlocked = true;
+  document.getElementById("rideGateHint").style.display = "none";
+  document.getElementById("lblRideWatched").textContent = "✓ 已播放（可随时点击重播或单帧查看）";
+  updateSubmitBtn();
+}
+
+function playTransit() {
+  stopTimers();
+  const item = state.items[state.curIdx];
+  if (item.m !== "ride" || !item.t.length) return;
+  selectTransitThumb(0);
+  let k = 0;
+  transitTimer = setInterval(() => {
+    k++;
+    if (k >= item.t.length) {
+      clearInterval(transitTimer); transitTimer = null;
+      unlockRideSubmission();
+      return;
+    }
+    selectTransitThumb(k);
+  }, 380);
+}
+
+
+async function renderCurrentTrial() {
+  stopTimers();
+  const item = state.items[state.curIdx];
+  if (!item) {
+    renderLoadedTrial();
+    return;
+  }
+  const quiz = document.getElementById("screenQuiz");
+  const loading = document.getElementById("screenTrialLoading");
+  const message = document.getElementById("trialLoadingMessage");
+  const retry = document.getElementById("retryTrialImages");
+  quiz.style.display = "none";
+  loading.style.display = "block";
+  message.textContent = "正在加载本题图片…";
+  retry.style.display = "none";
+  const frames = [...new Set([...item.o, item.a, ...item.t])];
+  try {
+    await Promise.all(frames.map(async fid => {
+      const image = new Image();
+      image.src = SIW_DATA.frames[fid];
+      await image.decode();
+    }));
+  } catch {
+    message.textContent = "图片加载失败，请检查网络后重试。";
+    retry.style.display = "inline-block";
+    return;
+  }
+  loading.style.display = "none";
+  quiz.style.display = "block";
+  renderLoadedTrial();
+}
+
+function renderLoadedTrial() {
+
+  stopTimers();
+  if (state.curIdx >= state.items.length) {
+    showCompletionScreen();
+    return;
+  }
+  const idx = state.curIdx;
+  const item = state.items[idx];
+  trialShownPerf = performance.now();
+
+  document.getElementById("lblProgress").textContent = `第 ${idx + 1} / ${state.items.length} 题`;
+  document.getElementById("lblParticipantTag").textContent = `${state.participantId} · ${state.formId}卷`;
+  document.getElementById("progFill").style.width = `${((idx + 1) / state.items.length * 100).toFixed(1)}%`;
+  document.getElementById("btnPrev").disabled = (idx === 0);
+
+  const badge = document.getElementById("lblModeBadge");
+  const roundIdx = Math.floor(idx / 6) + 1; // 1..4
+  if (item.m === "teleport") {
+    badge.className = "badge badge-tp";
+    badge.textContent = `第 ${roundIdx}/4 节：瞬移 (${(roundIdx - 1) * 6 + 1}–${roundIdx * 6}题)`;
+  } else {
+    badge.className = "badge badge-ride";
+    badge.textContent = `第 ${roundIdx}/4 节：乘车 (${(roundIdx - 1) * 6 + 1}–${roundIdx * 6}题 · 12帧实景)`;
+  }
+
+  document.getElementById("lblTargetZh").textContent = item.zh;
+
+  // Render 5 origin thumbnails
+  const origStrip = document.getElementById("origStrip");
+  origStrip.innerHTML = "";
+  item.o.forEach((fid, i) => {
+    const div = document.createElement("div");
+    div.className = "orig-item" + (i === 0 ? " active" : "");
+    div.onclick = () => selectOriginThumb(i);
+    div.ondblclick = () => zoomImg(SIW_DATA.frames[fid]);
+    div.innerHTML = `<img src="${SIW_DATA.frames[fid]}" alt="orig"><div class="orig-lbl">${ORIG_LABELS[i]}</div>`;
+    origStrip.appendChild(div);
+  });
+  selectOriginThumb(0);
+
+  // Arrival image (main card + mobile on-dial anchor)
+  const arrSrc = SIW_DATA.frames[item.a];
+  document.getElementById("imgArrival").src = arrSrc;
+  document.getElementById("imgCompassArrivalRef").src = arrSrc;
+
+  // Mode-specific transit area
+  document.getElementById("boxTransitNone").style.display = (item.m === "teleport") ? "block" : "none";
+  document.getElementById("boxTransitBlind").style.display = (item.m === "blind_ride") ? "block" : "none";
+  document.getElementById("boxTransitRide").style.display = (item.m === "ride") ? "block" : "none";
+  document.getElementById("rideControls").style.display = (item.m === "ride") ? "flex" : "none";
+
+  viewedTransitFrames.clear();
+  const prevResp = state.responses[idx];
+  if (item.m === "ride") {
+    const tStrip = document.getElementById("transitStrip");
+    tStrip.innerHTML = "";
+    item.t.forEach((fid, i) => {
+      const d = document.createElement("div");
+      d.className = "t-dot" + (i === 0 ? " active" : "");
+      d.onclick = () => { stopTimers(); selectTransitThumb(i); };
+      d.innerHTML = `<img src="${SIW_DATA.frames[fid]}" alt="t${i+1}">`;
+      tStrip.appendChild(d);
+    });
+    if (prevResp !== null) {
+      selectTransitThumb(item.t.length - 1);
+      unlockRideSubmission();
+    } else {
+      rideUnlocked = false;
+      document.getElementById("rideGateHint").style.display = "block";
+      document.getElementById("lblRideWatched").textContent = "正在自动播放乘车过程…";
+      playTransit();
+    }
+  } else {
+    rideUnlocked = true;
+    document.getElementById("rideGateHint").style.display = "none";
+  }
+
+  // Restore previous angle if going back, else clear
+  if (prevResp !== null) {
+    setCompassAngle(prevResp.answered_bearing_deg);
+  } else {
+    curAngle = null;
+    document.getElementById("pointerGroup").style.display = "none";
+    document.getElementById("lblAngleReadout").textContent = "请在上方圆盘点击方向";
+    updateSubmitBtn();
+  }
+}
+
+function setCompassAngle(deg) {
+  curAngle = wrap180(deg);
+  const rad = curAngle * Math.PI / 180;
+  const rLine = 122, rKnob = 126;
+  document.getElementById("pointerGroup").style.display = "block";
+  document.getElementById("ptrLine").setAttribute("x2", (rLine * Math.sin(rad)).toFixed(1));
+  document.getElementById("ptrLine").setAttribute("y2", (-rLine * Math.cos(rad)).toFixed(1));
+  document.getElementById("ptrKnob").setAttribute("cx", (rKnob * Math.sin(rad)).toFixed(1));
+  document.getElementById("ptrKnob").setAttribute("cy", (-rKnob * Math.cos(rad)).toFixed(1));
+  document.getElementById("lblAngleReadout").textContent = describeAngleZh(curAngle);
+  updateSubmitBtn();
+}
+
+function nudgeAngle(delta) {
+  if (curAngle === null) setCompassAngle(0);
+  else setCompassAngle(curAngle + delta);
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById("btnSubmitTrial");
+  btn.disabled = (curAngle === null || !rideUnlocked);
+}
+
+// Pointer drag/click on SVG compass
+(function bindCompassEvents() {
+  const svg = document.getElementById("compassSvg");
+  let dragging = false;
+  function updateFromEvent(ev) {
+    const rect = svg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 8) return;
+    const deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+    setCompassAngle(deg);
+  }
+  svg.addEventListener("pointerdown", (ev) => {
+    dragging = true;
+    svg.setPointerCapture(ev.pointerId);
+    updateFromEvent(ev);
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (dragging) updateFromEvent(ev);
+  });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
+function submitCurrentTrial() {
+  if (curAngle === null || !rideUnlocked) return;
+  const idx = state.curIdx;
+  const item = state.items[idx];
+  const elapsedMs = Math.round(performance.now() - trialShownPerf);
+  state.responses[idx] = {
+    item_hash: item.h,
+    presentation_index: idx + 1,
+    mode_shown: item.m,
+    answered_bearing_deg: curAngle,
+    elapsed_ms: elapsedMs
+  };
+  state.curIdx = idx + 1;
+  if (state.curIdx >= state.items.length) {
+    state.completedAtUtc = new Date().toISOString();
+  }
+  saveState();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderCurrentTrial();
+}
+
+function goPrev() {
+  if (state.curIdx > 0) {
+    state.curIdx--;
+    saveState();
+    renderCurrentTrial();
+  }
+}
+
+function backToHome() {
+  stopTimers();
+  document.getElementById("screenTutorial").style.display = "none";
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("screenIntro").style.display = "block";
+  const btn = document.getElementById("btnResumeSaved");
+  if (state && state.curIdx < state.items.length) {
+    btn.style.display = "inline-block";
+    btn.textContent = state.tutorialPassed
+      ? `🔄 继续上次进度（${state.participantId} · 第 ${state.curIdx + 1}/${state.items.length} 题）`
+      : `🔄 继续上次进度（${state.participantId} · 待完成新手练习）`;
+  }
+}
+
+function buildExportPayload() {
+  const totalSec = state.responses.reduce((acc, r) => acc + ((r && r.elapsed_ms) ? r.elapsed_ms : 0), 0) / 1000;
+  return {
+    schema: "siw_human_blind_response_v2",
+    version: state.version,
+    participant_id: state.participantId,
+    form_id: state.formId,
+    map_familiar: state.mapFamiliar,
+    tutorial_passed: Boolean(state.tutorialPassed),
+    tutorial_attempts: state.tutorialAttempts || 0,
+    started_at_utc: state.startedAtUtc,
+    completed_at_utc: state.completedAtUtc || new Date().toISOString(),
+    total_active_sec: Math.round(totalSec * 10) / 10,
+    screen_size: state.screenSize,
+    responses: state.responses
+  };
+}
+
+function buildCompactCode(payload) {
+  const jsonStr = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+  return `SIW_HUMAN_V2:${b64}`;
+}
+
+function showCompletionScreen() {
+  stopTimers();
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("screenDone").style.display = "block";
+  const payload = buildExportPayload();
+  const mins = (payload.total_active_sec / 60).toFixed(1);
+  document.getElementById("lblDoneSummary").textContent =
+    `被试代号：${payload.participant_id}（${payload.form_id}卷） | 有效答题用时：${mins} 分钟 | 请任选下方一种方式把结果发回即可：`;
+  document.getElementById("txtResultCode").value = buildCompactCode(payload);
+}
+
+function downloadResultJson() {
+  const payload = buildExportPayload();
+  const safeName = payload.participant_id.replace(/[^a-zA-Z0-9_\u4e00-\u9fa5-]/g, "_");
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `SiW_Human_${safeName}_Form${payload.form_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function copyResultCode() {
+  const txt = document.getElementById("txtResultCode");
+  txt.select();
+  navigator.clipboard.writeText(txt.value).then(() => {
+    document.getElementById("lblCopyToast").textContent = "✅ 已成功复制到剪贴板！现在直接去微信粘贴发送即可！";
+  }).catch(() => {
+    document.execCommand("copy");
+    document.getElementById("lblCopyToast").textContent = "✅ 已选中并复制！现在直接去微信粘贴发送即可！";
+  });
+}
+
+function resetForNewPerson() {
+  if (!confirm("确定已保存/发送当前结果，并清空进度让下一位朋友测试吗？")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function zoomImg(src) {
+  if (!src) return;
+  document.getElementById("zoomModalImg").src = src;
+  document.getElementById("zoomModal").style.display = "flex";
+}
+</script>
+</body>
+</html>
