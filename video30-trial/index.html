@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>城市方向判断 · 360° 环视与乘车视频</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --crimson: #dc2626;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  h1, h2, h3 { margin: 0 0 10px 0; }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge-ride { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-amber { background: #fef3c7; color: #b45309; }
+  .btn {
+    cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+  .wechat-banner {
+    display: none; background: #eff6ff; border: 1px solid #60a5fa; color: #1e3a8a;
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55;
+  }
+  .grid-intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 14px 0; }
+  .step-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+  input[type="text"], select {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; max-width: 100%;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 12px; padding: 10px 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .prog-track { width: 150px; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--blue); transition: width 0.25s; }
+  .quiz-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 960px) {
+    .quiz-grid { grid-template-columns: 1fr; }
+  }
+  .target-banner {
+    background: var(--blue-soft); border-left: 4px solid var(--blue);
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13px;
+  }
+  .cabin-tip {
+    background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px;
+    padding: 8px 10px; font-size: 12px; color: #1e3a8a; margin-bottom: 8px; line-height: 1.45;
+  }
+  .obs-section { margin-bottom: 14px; }
+  .obs-title {
+    font-size: 14px; font-weight: 700; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
+  .pano-card {
+    background: #0f172a; border-radius: 10px; overflow: hidden; border: 2px solid #334155;
+  }
+  .pano-card.arrival-highlight { border-color: var(--green); }
+  .pano-hdr {
+    padding: 6px 10px; font-size: 12px; font-weight: 700; color: #fff;
+    background: #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .pano-card.arrival-highlight .pano-hdr { background: #15803d; }
+  .pano-stage {
+    position: relative; background: #000; cursor: grab; user-select: none;
+    touch-action: pan-y; overflow: hidden;
+  }
+  .pano-stage:active { cursor: grabbing; }
+  .pano-stage canvas {
+    width: 100%; aspect-ratio: 16/9; display: block;
+  }
+  .pano-hud-pill {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.74); color: #f8fafc; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .pano-swipe-hint {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72); color: #f8fafc; font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  }
+  .pano-scrub-row {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px 10px;
+    background: #1e293b; color: #cbd5e1; font-size: 11px; font-weight: 600;
+  }
+  .pano-scrub-row input[type="range"] {
+    flex: 1; accent-color: #3b82f6; cursor: pointer;
+  }
+  .pano-card.arrival-highlight .pano-scrub-row input[type="range"] {
+    accent-color: #22c55e;
+  }
+  .pano-controls {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 6px 8px; background: #1e293b; flex-wrap: wrap;
+  }
+  .pano-pills {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
+    padding: 0 8px 8px 8px; background: #1e293b;
+  }
+  .pano-pill {
+    border: 1px solid #475569; background: #0f172a; color: #cbd5e1;
+    border-radius: 5px; padding: 4px 2px; font-size: 10px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .pano-pill.active { background: var(--blue); color: #fff; border-color: #93c5fd; }
+  .pano-card.arrival-highlight .pano-pill.active { background: var(--green); border-color: #86efac; }
+  .pano-pill.zero-pill { border-color: #22c55e; }
+  .arr-offzero-warn {
+    display: none; background: #fef3c7; color: #92400e; border-top: 1px solid #fcd34d;
+    padding: 6px 10px; font-size: 12px; font-weight: 700;
+  }
+  .video-box {
+    background: #0f172a; border-radius: 10px; overflow: hidden; border: 2px solid #2563eb;
+  }
+  .video-box video {
+    width: 100%; aspect-ratio: 16/9; display: block; background: #000;
+  }
+  .compass-panel { text-align: center; position: sticky; top: 10px; }
+  #compassSvg, #tutCompassSvg {
+    width: 100%; max-width: 320px; height: auto; cursor: crosshair;
+    user-select: none; touch-action: none; margin: 4px auto; display: block;
+  }
+  #tutCompassSvg { max-width: 270px; }
+  .tut-box { max-width: 620px; margin: 0 auto; text-align: center; }
+  .tut-diagram {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin: 10px auto; max-width: 350px;
+  }
+  .tut-feedback {
+    display: none; padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    font-weight: 600; margin: 10px 0; text-align: left;
+  }
+  .tut-fb-err { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+  .tut-fb-ok { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+  .compass-ref-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #f0fdf4; border: 2px solid #16a34a; border-radius: 10px;
+    padding: 6px 10px; margin: 4px 0 6px 0;
+  }
+  .compass-ref-bar img {
+    width: 112px; height: 63px; object-fit: cover; border-radius: 6px;
+    border: 1px solid #15803d; cursor: pointer; flex-shrink: 0; background: #000;
+  }
+  .angle-readout {
+    font-size: 20px; font-weight: 800; color: var(--blue); margin: 4px 0 8px 0;
+    min-height: 28px;
+  }
+  .nudge-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .nudge-btn {
+    padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: #f8fafc; cursor: pointer; font-weight: 600;
+  }
+  .nudge-btn:hover { background: #e2e8f0; }
+  .modal-zoom {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.86);
+    z-index: 999; justify-content: center; align-items: center; padding: 16px; cursor: zoom-out;
+  }
+  .modal-zoom img { max-width: 95vw; max-height: 88vh; border-radius: 8px; border: 2px solid #fff; }
+  textarea.code-out {
+    width: 100%; height: 110px; font-family: monospace; font-size: 12px;
+    padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<noscript>
+  <div style="background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:16px;margin:12px;border-radius:12px;font-size:15px;line-height:1.65;">
+    <strong>⚠️ 微信内直接点开 .html 文件会屏蔽点击按钮和 360° 环视交互！</strong><br>
+    请点击右上角 <strong>【⋯】</strong> → 选择 <strong>【用其他应用打开 / 在浏览器打开】</strong>（Safari / Chrome / Edge / 系统自带浏览器），即可 1 秒流畅打开并作答！
+  </div>
+</noscript>
+
+<div class="wrap">
+  <div id="wechatBanner" class="wechat-banner">
+    📱 <strong>提示：</strong>你正在微信内打开本地问卷。如果点击按钮没反应或视频加载较慢，请点右上角 <strong>【⋯】→【用其他应用 / 系统浏览器打开】</strong>（Safari / Chrome / Edge）会更流畅！
+  </div>
+
+  <!-- SCREEN 1: CONCRETE ZERO-ABSTRACTNESS INTRO -->
+  <div id="screenIntro" class="card">
+    <h1>城市方向判断 · 360° 环视与乘车视频 · 12 题</h1>
+    <p style="color:var(--muted); margin-top:4px; font-size:15px;">
+      想象你把背包落在上车站。到站后，请指出上车站的方向。请填一个自选代号，先完成两道练习，再做 12 道题。其中 6 题有乘车视频，通常需要 10–15 分钟。完成后请复制结果码发回。答题进度保存在当前浏览器。
+    </p>
+
+    <div class="grid-intro">
+      <div class="step-box">
+        <h3>① 环视上车站</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">
+          你可以左右拖动画面，查看上车站四周。
+        </p>
+      </div>
+      <div class="step-box" style="border-color:#93c5fd; background:#eff6ff;">
+        <h3 style="color:#1d4ed8;">② 乘车途中：打盹 vs 看窗外视频</h3>
+        <p style="font-size:13px; color:#1e3a8a; margin:0;">
+          有视频的题目请观看完整车程。其他题目直接从上车站进入下车站。
+        </p>
+      </div>
+      <div class="step-box" style="border-color:#16a34a; background:#f0fdf4;">
+        <h3 style="color:#15803d;">③ 下车环视，指回【背包】在你哪边</h3>
+        <p style="font-size:13px; color:#14532d; margin:0;">
+          下车后你可以<strong>自由 360° 环视下车站四周</strong>。注意：答题圆盘正上方 <strong>0° ↑ 永远对应你下车初始正前方的绿框画面</strong>，请在圆盘点出【上车站（背包）】现在在你身体的哪一边！
+        </p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <label style="font-size:14px; font-weight:700;">你的昵称 / 代号：</label><br>
+        <input type="text" id="inpName" placeholder="例如：P1 / 小张" style="width:210px;">
+      </div>
+      <div id="formPickerWrap">
+        <label style="font-size:14px; font-weight:700;">测试卷别（默认自动分配即可）：</label><br>
+        <select id="selForm">
+          <option value="AUTO">自动按代号分配 (推荐)</option>
+          <option value="A">A 卷 (12题)</option>
+          <option value="B">B 卷 (12题)</option>
+          <option value="C">C 卷 (12题)</option>
+          <option value="D">D 卷 (12题)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:14px; font-weight:700;">地图熟悉度（请如实选择）：</label><br>
+        <select id="selFamiliar">
+          <option value="no">我此前从未玩过或见过这座城市地图（陌生被试）</option>
+          <option value="yes">我熟悉或参与制作过这座城市地图（熟图对照）</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="startOrResumeQuiz(false)">🧭 先做 15 秒新手小练习，再开始正式题（共 12 题）</button>
+      <button class="btn btn-outline" id="btnResumeSaved" style="display:none;" onclick="startOrResumeQuiz(true)">🔄 继续上次未完成的进度</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1.5: MANDATORY 2-STEP INTERACTIVE COMPREHENSION GATE -->
+  <div id="screenTutorial" class="card" style="display:none;">
+    <div class="tut-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="lblTutBadge" class="badge badge-ride">🧭 15 秒必过新手小练习（第 1 / 2 题）</span>
+        <button class="btn btn-outline btn-sm" onclick="backToHome()">🏠 首页</button>
+      </div>
+      <h2 id="lblTutTitle" style="font-size:17px; text-align:left; margin-bottom:6px;"></h2>
+      <p id="lblTutDesc" style="font-size:13px; color:var(--muted); text-align:left; margin:0 0 8px 0;"></p>
+
+      <div class="tut-diagram">
+        <svg id="tutCartoon1" viewBox="0 0 300 155" style="width:100%; height:auto; display:block;">
+          <rect x="0" y="0" width="300" height="155" fill="#f8fafc"/>
+          <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">🏢 眼前大楼（此刻正前方 0° ↑）</text>
+          <path d="M 150 52 L 122 24 L 178 24 Z" fill="#16a34a" fill-opacity="0.18"/>
+          <line x1="150" y1="118" x2="150" y2="66" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>
+          <polygon points="150,60 144,70 156,70" fill="#2563eb"/>
+          <text x="218" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">往前直走 100 米</text>
+          <text x="218" y="106" text-anchor="middle" font-size="11" fill="#475569">（下车后没转身）</text>
+          <polygon points="150,35 143,45 157,45" fill="#15803d"/>
+          <circle cx="150" cy="52" r="11" fill="#0f172a" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="150" y="56" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">你</text>
+          <circle cx="150" cy="132" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="150" y="137" text-anchor="middle" font-size="14">🎒</text>
+          <text x="225" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">落背包的上车站</text>
+        </svg>
+
+        <svg id="tutCartoon2" viewBox="0 0 300 155" style="width:100%; height:auto; display:none;">
+          <rect x="0" y="0" width="300" height="155" fill="#f8fafc"/>
+          <path d="M 105 52 L 175 26 L 175 78 Z" fill="#16a34a" fill-opacity="0.18"/>
+          <text x="234" y="48" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">🌲 路边大树</text>
+          <text x="234" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">（此刻正前方 0° ↑）</text>
+          <line x1="105" y1="118" x2="105" y2="66" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>
+          <polygon points="105,60 99,70 111,70" fill="#2563eb"/>
+          <text x="50" y="96" text-anchor="middle" font-size="11" fill="#1d4ed8" font-weight="bold">先往前直走</text>
+          <text x="105" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#d97706">下车后 ↻ 原地右转 90°</text>
+          <polygon points="124,52 114,45 114,59" fill="#15803d"/>
+          <circle cx="105" cy="52" r="11" fill="#0f172a" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="105" y="56" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">你</text>
+          <circle cx="105" cy="132" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <text x="105" y="137" text-anchor="middle" font-size="14">🎒</text>
+          <text x="184" y="136" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">落背包的上车站</text>
+        </svg>
+      </div>
+
+      <svg id="tutCompassSvg" viewBox="-198 -178 396 356">
+        <circle cx="0" cy="0" r="136" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="0" cy="0" r="95" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+        <line x1="0" y1="-136" x2="0" y2="136" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="-136" y1="0" x2="136" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
+        <path d="M 0 0 L -38 -130 A 136 136 0 0 1 38 -130 Z" fill="#16a34a" fill-opacity="0.10"/>
+        <text id="lblTutForward" x="0" y="-150" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">↑ 正前方 0° (此刻眼前画面)</text>
+        <text x="166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正右 +90°</text>
+        <text x="0" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">↓ 正后方 ±180°</text>
+        <text x="-166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正左 -90°</text>
+        <g id="tutPointerGroup" style="display:none;">
+          <line id="tutPtrLine" x1="0" y1="0" x2="0" y2="-122" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <circle id="tutPtrKnob" cx="0" cy="-126" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+        </g>
+        <polygon points="0,-20 -8,-6 8,-6" fill="#15803d"/>
+        <circle cx="0" cy="2" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+        <text x="0" y="6" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">你</text>
+      </svg>
+
+      <div id="lblTutReadout" class="angle-readout" style="font-size:17px;">请在上方圆盘点击【🎒背包上车站】在你哪边</div>
+      <div id="tutFeedback" class="tut-feedback"></div>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button id="btnTutCheck" class="btn btn-primary" disabled onclick="checkTutorialAnswer()">验证练习答案 →</button>
+        <button id="btnTutNext" class="btn btn-green" style="display:none;" onclick="advanceTutorial()"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: ACTIVE QUIZ (12 PAIRED NAP + VIDEO-360 TRIALS) -->
+  <div id="screenQuiz" style="display:none;">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong id="lblProgress" style="font-size:16px;">第 1 / 12 题</strong>
+        <span id="lblModeBadge" class="badge badge-amber">第 1/4 节：😴 车上打盹 (1–3题)</span>
+        <span id="lblParticipantTag" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="prog-track"><div id="progFill" class="prog-fill" style="width:8%;"></div></div>
+        <button class="btn btn-outline btn-sm" id="btnPrev" onclick="goPrev()">← 上一题</button>
+        <button class="btn btn-outline btn-sm" onclick="backToHome()">🏠 首页</button>
+      </div>
+    </div>
+
+    <div class="quiz-grid">
+      <!-- Left: 3-step visual workflow -->
+      <div class="card" style="padding:14px;">
+        <div class="target-banner">
+          🎒 <strong>你落下的背包所在的【上车站】特征：</strong><span id="lblTargetZh"></span>
+        </div>
+
+        <!-- Step 1: Boarding Station Continuous 3D 360-deg Surround Viewer -->
+        <div class="obs-section">
+          <div class="obs-title">
+            <span>① 上车站 360° 实景环绕视图（按住画面自由 360° 无级拖动）</span>
+          </div>
+          <div class="pano-card">
+            <div class="pano-hdr">
+              <span id="lblOrigPanoAngle">上车站 360° 环视：0° 正前</span>
+              <span style="font-weight:400; cursor:pointer;" onclick="zoomPano('orig')">🔍 放大当前视角</span>
+            </div>
+            <div id="origPanoStage" class="pano-stage">
+              <canvas id="origPanoCanvas" width="640" height="360"></canvas>
+              <div id="origHudPill" class="pano-hud-pill">🧭 0° 正前</div>
+              <div class="pano-swipe-hint">👆 左右拖动 · 连续 360° 环视上车站</div>
+            </div>
+            <div class="pano-scrub-row">
+              <span>-180°</span>
+              <input id="origPanoSlider" type="range" min="-180" max="180" step="0.5" value="0">
+              <span>+180°</span>
+            </div>
+            <div class="pano-controls">
+              <button class="btn btn-outline btn-sm" onclick="smoothStepPano('orig', -45)">↺ 左转 45°</button>
+              <button class="btn btn-outline btn-sm" onclick="smoothGoPano('orig', 0)">回正 0°</button>
+              <button class="btn btn-outline btn-sm" onclick="smoothStepPano('orig', 45)">右转 45° ↻</button>
+              <button class="btn btn-primary btn-sm" onclick="spinPano360('orig')">▶ 360° 平滑环视</button>
+            </div>
+            <div id="origPanoPills" class="pano-pills"></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Transit Section (Nap Pano-360 vs Continuous MP4 Video) -->
+        <div class="obs-section">
+          <div class="obs-title">
+            <span id="lblTransitSecTitle">② 乘车途中（从上车站 → 下车站）</span>
+            <button id="btnReplayVid" class="btn btn-primary btn-sm" style="display:none;" onclick="replayTransitVideo()">播放 / 重播</button>
+          </div>
+          <div id="boxTransitNap" style="display:none; background:#fffbeb; border:1px dashed #f59e0b; border-radius:10px; padding:12px 14px; color:#92400e; font-size:13px; line-height:1.55;">
+            本题没有途中画面。请查看上下车站的环视图。<span id="lblNapCountdown" hidden></span>
+          </div>
+          <div id="boxTransitVideo" style="display:none;">
+
+            <div class="video-box">
+              <div class="pano-hdr" style="background:#1d4ed8;">
+                <span id="lblVideoStatus">正在加载乘车视频…</span>
+                <span id="lblVideoDur" style="font-size:11px; opacity:0.9;"></span>
+              </div>
+              <video id="vidTransit" controls playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" muted preload="auto"></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Arrival Station Continuous 3D 360-deg Surround Viewer -->
+        <div class="obs-section" style="margin-bottom:0;">
+          <div class="obs-title">
+            <span>③ 下车站 360° 实景环绕视图（自由环视四周，结合绿框 0° 基准作答）</span>
+          </div>
+          <div class="pano-card arrival-highlight">
+            <div class="pano-hdr">
+              <span id="lblArrPanoAngle">下车站 360° 环视：🟢 0° 正前（对应圆盘 ↑）</span>
+              <span style="font-weight:400; cursor:pointer;" onclick="zoomPano('arr')">🔍 放大当前视角</span>
+            </div>
+            <div id="arrPanoStage" class="pano-stage">
+              <canvas id="arrPanoCanvas" width="640" height="360"></canvas>
+              <div id="arrHudPill" class="pano-hud-pill">🟢 0° 正前 (圆盘 ↑)</div>
+              <div class="pano-swipe-hint">👆 左右拖动 · 连续 360° 环视下车站</div>
+            </div>
+            <div id="arrOffZeroWarn" class="arr-offzero-warn">
+              ⚠️ 你正在侧看下车站 <span id="lblArrOffZeroDeg"></span>！答题圆盘正上方 0° ↑ 始终以【🟢 回正 0°】画面为准。
+            </div>
+            <div class="pano-scrub-row">
+              <span>-180°</span>
+              <input id="arrPanoSlider" type="range" min="-180" max="180" step="0.5" value="0">
+              <span>+180°</span>
+            </div>
+            <div class="pano-controls">
+              <button class="btn btn-outline btn-sm" onclick="smoothStepPano('arr', -45)">↺ 左转 45°</button>
+              <button class="btn btn-green btn-sm" onclick="smoothGoPano('arr', 0)">🟢 回正 0°</button>
+              <button class="btn btn-outline btn-sm" onclick="smoothStepPano('arr', 45)">右转 45° ↻</button>
+              <button class="btn btn-primary btn-sm" onclick="spinPano360('arr')">▶ 360° 平滑环视</button>
+            </div>
+            <div id="arrPanoPills" class="pano-pills"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Egocentric Compass Dial -->
+      <div class="card compass-panel" style="padding:14px;">
+        <h3 style="font-size:16px; margin-bottom:4px;">🧭 请指出【🎒 上车站】现在在你哪一边？</h3>
+        <div class="compass-ref-bar">
+          <img id="imgCompassArrivalRef" src="" alt="Arrival 0-deg reference" onclick="zoomImg(this.src)">
+          <div style="text-align:left; font-size:12px; line-height:1.35; color:#14532d;">
+            <strong>↑ 圆盘正上方 0° = 左图下车初始正前方画面</strong><br>
+            <span style="color:#166534;">（无论上面怎么转 360°，此绿框 0° 基准不变 · 点小图可放大）</span>
+          </div>
+        </div>
+
+        <svg id="compassSvg" viewBox="-198 -178 396 356">
+          <circle cx="0" cy="0" r="136" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="0" cy="0" r="95" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="0" cy="0" r="50" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="0" y1="-136" x2="0" y2="136" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="-136" y1="0" x2="136" y2="0" stroke="#cbd5e1" stroke-width="1.5"/>
+          <line x1="-96" y1="-96" x2="96" y2="96" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="-96" y1="96" x2="96" y2="-96" stroke="#e2e8f0" stroke-width="1"/>
+          <g id="compassTicks"></g>
+          <path d="M 0 0 L -38 -130 A 136 136 0 0 1 38 -130 Z" fill="#16a34a" fill-opacity="0.09"/>
+          <text x="0" y="-150" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">↑ 正前方 0° (下车初始画面)</text>
+          <text x="166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正右 +90°</text>
+          <text x="0" y="160" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">↓ 正后方 ±180°</text>
+          <text x="-166" y="5" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">正左 -90°</text>
+          <text x="108" y="-104" text-anchor="middle" font-size="10" fill="#64748b">+45° 右前</text>
+          <text x="110" y="114" text-anchor="middle" font-size="10" fill="#64748b">+135° 右后</text>
+          <text x="-110" y="114" text-anchor="middle" font-size="10" fill="#64748b">-135° 左后</text>
+          <text x="-108" y="-104" text-anchor="middle" font-size="10" fill="#64748b">-45° 左前</text>
+
+          <g id="pointerGroup" style="display:none;">
+            <line id="ptrLine" x1="0" y1="0" x2="0" y2="-122" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+            <circle id="ptrKnob" cx="0" cy="-126" r="9" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+          </g>
+          <polygon points="0,-20 -8,-6 8,-6" fill="#15803d"/>
+          <circle cx="0" cy="2" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+          <text x="0" y="6" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">你</text>
+        </svg>
+
+        <div id="lblAngleReadout" class="angle-readout">请在上方圆盘点击方向</div>
+
+        <div class="nudge-row">
+          <button class="nudge-btn" onclick="nudgeAngle(-15)">↺ 左偏 15°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(-5)">-5°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(5)">+5°</button>
+          <button class="nudge-btn" onclick="nudgeAngle(15)">右偏 15° ↻</button>
+        </div>
+
+        <div id="rideGateHint" style="display:none; font-size:12px; color:#b45309; background:#fffbeb; padding:6px 8px; border-radius:6px; margin-bottom:8px;">
+          请先播放完整段乘车视频，再提交方向。
+        </div>
+
+        <button id="btnSubmitTrial" class="btn btn-primary" style="width:100%; padding:12px;" disabled onclick="submitCurrentTrial()">
+          确认方向并进入下一题 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: COMPLETION & EXPORT -->
+  <div id="screenDone" class="card" style="display:none; text-align:center; padding:28px 18px;">
+    <h1 style="color:var(--green);">🎉 全部 12 题测试完成！非常感谢！</h1>
+    <p id="lblDoneSummary" style="color:var(--muted); font-size:15px; margin-bottom:18px;"></p>
+
+    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+      <button class="btn btn-primary" onclick="downloadResultJson()">📥 方式一：下载结果文件 (.json) 发给朋友</button>
+      <button class="btn btn-green" onclick="copyResultCode()">📋 方式二：一键复制结果码（直接粘贴微信发回）</button>
+    </div>
+    <div id="lblCopyToast" style="color:var(--green); font-weight:700; font-size:14px; min-height:22px;"></div>
+
+    <div style="max-width:760px; margin:8px auto 0 auto; text-align:left;">
+      <label style="font-size:13px; font-weight:700; color:var(--muted);">结果码文本框（如果手机端不方便传文件，全选复制下面整段文字微信发回即可）：</label>
+      <textarea id="txtResultCode" class="code-out" readonly onclick="this.select()"></textarea>
+    </div>
+
+    <div style="margin-top:18px;">
+      <button class="btn btn-outline btn-sm" onclick="resetForNewPerson()">🔁 清空并让下一位朋友在同一台设备测试</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="zoomModal" class="modal-zoom" onclick="this.style.display='none'">
+  <img id="zoomModalImg" src="" alt="Zoomed frame">
+</div>
+
+<script type="application/json" id="siwEmbeddedData">{"version":"siw_human_paced30_12q_v1","lockedForm":null,"forms":{"A":[{"h":"H_ba0b3cfd9b87ff","g":1,"m":"teleport","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P052","P053","P054","P055","P048","P049","P050","P051"],"v":null,"zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_7ea63351c75926","g":1,"m":"ride","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P062","P063","P056","P057","P058","P059","P060","P061"],"v":"V01","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_603132540545df","g":1,"m":"ride","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P060","P061","P062","P063","P056","P057","P058","P059"],"v":"V02","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_aab8213c4683fe","g":1,"m":"teleport","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P054","P055","P048","P049","P050","P051","P052","P053"],"v":null,"zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_c0b81cba9a4716","g":1,"m":"ride","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P046","P047","P040","P041","P042","P043","P044","P045"],"v":"V04","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_b31c5f78c26773","g":1,"m":"teleport","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P042","P043","P044","P045","P046","P047","P040","P041"],"v":null,"zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_8d0bf2c1f0364d","g":2,"m":"teleport","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P010","P011","P012","P013","P014","P015","P008","P009"],"v":null,"zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_611defb3d08603","g":2,"m":"teleport","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P016","P017","P018","P019","P020","P021","P022","P023"],"v":null,"zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_db430512c3d7f2","g":2,"m":"ride","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P020","P021","P022","P023","P016","P017","P018","P019"],"v":"V08","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_a1eeab32b12553","g":2,"m":"teleport","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P024","P025","P026","P027","P028","P029","P030","P031"],"v":null,"zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_5673631a2c7be8","g":2,"m":"ride","o8":["P016","P017","P018","P019","P020","P021","P022","P023"],"a8":["P024","P025","P026","P027","P028","P029","P030","P031"],"v":"V10","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站"},{"h":"H_39a9997c2784aa","g":2,"m":"ride","o8":["P024","P025","P026","P027","P028","P029","P030","P031"],"a8":["P002","P003","P004","P005","P006","P007","P000","P001"],"v":"V11","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站"}],"B":[{"h":"H_ed1bf66f8271c4","g":1,"m":"ride","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P054","P055","P048","P049","P050","P051","P052","P053"],"v":"V00","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_9e0f8e77627bc3","g":1,"m":"teleport","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P056","P057","P058","P059","P060","P061","P062","P063"],"v":null,"zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_a3f2143c5ded2c","g":1,"m":"teleport","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P062","P063","P056","P057","P058","P059","P060","P061"],"v":null,"zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_36907b0e2c5c5d","g":1,"m":"ride","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P048","P049","P050","P051","P052","P053","P054","P055"],"v":"V03","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_1708376e8e2829","g":1,"m":"teleport","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P040","P041","P042","P043","P044","P045","P046","P047"],"v":null,"zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_dcaed2eae0c341","g":1,"m":"ride","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P044","P045","P046","P047","P040","P041","P042","P043"],"v":"V05","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_f423b6f3906c1e","g":2,"m":"ride","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P012","P013","P014","P015","P008","P009","P010","P011"],"v":"V06","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_4390df528081b6","g":2,"m":"ride","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P018","P019","P020","P021","P022","P023","P016","P017"],"v":"V07","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_6d6153a82090e4","g":2,"m":"teleport","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P022","P023","P016","P017","P018","P019","P020","P021"],"v":null,"zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_0b9ae7c3a94f80","g":2,"m":"ride","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P026","P027","P028","P029","P030","P031","P024","P025"],"v":"V09","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_061733d0258979","g":2,"m":"teleport","o8":["P016","P017","P018","P019","P020","P021","P022","P023"],"a8":["P026","P027","P028","P029","P030","P031","P024","P025"],"v":null,"zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站"},{"h":"H_d3e84f5c1db33d","g":2,"m":"teleport","o8":["P024","P025","P026","P027","P028","P029","P030","P031"],"a8":["P004","P005","P006","P007","P000","P001","P002","P003"],"v":null,"zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站"}],"C":[{"h":"H_92aa032b708cea","g":1,"m":"teleport","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P048","P049","P050","P051","P052","P053","P054","P055"],"v":null,"zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_fdd15d5541ba70","g":1,"m":"ride","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P058","P059","P060","P061","P062","P063","P056","P057"],"v":"V01","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_4cce22add35a1b","g":1,"m":"ride","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P056","P057","P058","P059","P060","P061","P062","P063"],"v":"V02","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_75ba35a4372557","g":1,"m":"teleport","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P050","P051","P052","P053","P054","P055","P048","P049"],"v":null,"zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_5b231b03d53623","g":1,"m":"ride","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P042","P043","P044","P045","P046","P047","P040","P041"],"v":"V04","zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_c19c254b12791c","g":1,"m":"teleport","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P046","P047","P040","P041","P042","P043","P044","P045"],"v":null,"zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_6885e8bbc9be05","g":2,"m":"teleport","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P014","P015","P008","P009","P010","P011","P012","P013"],"v":null,"zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_057a1d68396209","g":2,"m":"teleport","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P020","P021","P022","P023","P016","P017","P018","P019"],"v":null,"zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_bdab2cbde90d17","g":2,"m":"ride","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P016","P017","P018","P019","P020","P021","P022","P023"],"v":"V08","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_814e30d5c5c804","g":2,"m":"teleport","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P028","P029","P030","P031","P024","P025","P026","P027"],"v":null,"zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_17c134b1674e42","g":2,"m":"ride","o8":["P016","P017","P018","P019","P020","P021","P022","P023"],"a8":["P028","P029","P030","P031","P024","P025","P026","P027"],"v":"V10","zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站"},{"h":"H_a35402af9aea56","g":2,"m":"ride","o8":["P024","P025","P026","P027","P028","P029","P030","P031"],"a8":["P006","P007","P000","P001","P002","P003","P004","P005"],"v":"V11","zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站"}],"D":[{"h":"H_b6e71e26a6b34c","g":1,"m":"ride","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P050","P051","P052","P053","P054","P055","P048","P049"],"v":"V00","zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_511e8bad10d862","g":1,"m":"teleport","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P060","P061","P062","P063","P056","P057","P058","P059"],"v":null,"zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_7eae2ebd0ca139","g":1,"m":"teleport","o8":["P040","P041","P042","P043","P044","P045","P046","P047"],"a8":["P058","P059","P060","P061","P062","P063","P056","P057"],"v":null,"zh":"由中层公寓楼群与楼梯环绕的出发高架轻轨站台"},{"h":"H_59f5f6d6f99f05","g":1,"m":"ride","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P052","P053","P054","P055","P048","P049","P050","P051"],"v":"V03","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_392abfdb5657ef","g":1,"m":"teleport","o8":["P048","P049","P050","P051","P052","P053","P054","P055"],"a8":["P044","P045","P046","P047","P040","P041","P042","P043"],"v":null,"zh":"俯瞰方格铺砖广场与二层行人天桥的中央高架轻轨站台"},{"h":"H_7ecf54e5307e6d","g":1,"m":"ride","o8":["P056","P057","P058","P059","P060","P061","P062","P063"],"a8":["P040","P041","P042","P043","P044","P045","P046","P047"],"v":"V05","zh":"两侧紧邻现代玻璃幕墙高楼与开阔秋叶公园的高架轻轨站台"},{"h":"H_7dd2e6be86bc5a","g":2,"m":"ride","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P008","P009","P010","P011","P012","P013","P014","P015"],"v":"V06","zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_c4c4f39df99f19","g":2,"m":"ride","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P022","P023","P016","P017","P018","P019","P020","P021"],"v":"V07","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_5a696dfff8b6a9","g":2,"m":"teleport","o8":["P000","P001","P002","P003","P004","P005","P006","P007"],"a8":["P018","P019","P020","P021","P022","P023","P016","P017"],"v":null,"zh":"铺有方格地砖、带玻璃候车亭且上方横跨二层天桥走廊的街面公交广场"},{"h":"H_9a53dd38ab0b63","g":2,"m":"ride","o8":["P008","P009","P010","P011","P012","P013","P014","P015"],"a8":["P030","P031","P024","P025","P026","P027","P028","P029"],"v":"V09","zh":"紧邻红砖建筑与金黄秋树公园入口的林荫道公交站"},{"h":"H_9c0a0929352d51","g":2,"m":"teleport","o8":["P016","P017","P018","P019","P020","P021","P022","P023"],"a8":["P030","P031","P024","P025","P026","P027","P028","P029"],"v":null,"zh":"沿着海滨步道与防波堤护岸展开的开阔临海公交站"},{"h":"H_458fc1df430475","g":2,"m":"teleport","o8":["P024","P025","P026","P027","P028","P029","P030","P031"],"a8":["P000","P001","P002","P003","P004","P005","P006","P007"],"v":null,"zh":"紧挨现代高层公寓立面与宽阔林荫大道人行道的街面公交站"}]},"frames":{"P000":"assets/frames/P000.webp","P001":"assets/frames/P001.webp","P002":"assets/frames/P002.webp","P003":"assets/frames/P003.webp","P004":"assets/frames/P004.webp","P005":"assets/frames/P005.webp","P006":"assets/frames/P006.webp","P007":"assets/frames/P007.webp","P008":"assets/frames/P008.webp","P009":"assets/frames/P009.webp","P010":"assets/frames/P010.webp","P011":"assets/frames/P011.webp","P012":"assets/frames/P012.webp","P013":"assets/frames/P013.webp","P014":"assets/frames/P014.webp","P015":"assets/frames/P015.webp","P016":"assets/frames/P016.webp","P017":"assets/frames/P017.webp","P018":"assets/frames/P018.webp","P019":"assets/frames/P019.webp","P020":"assets/frames/P020.webp","P021":"assets/frames/P021.webp","P022":"assets/frames/P022.webp","P023":"assets/frames/P023.webp","P024":"assets/frames/P024.webp","P025":"assets/frames/P025.webp","P026":"assets/frames/P026.webp","P027":"assets/frames/P027.webp","P028":"assets/frames/P028.webp","P029":"assets/frames/P029.webp","P030":"assets/frames/P030.webp","P031":"assets/frames/P031.webp","P032":"assets/frames/P032.webp","P033":"assets/frames/P033.webp","P034":"assets/frames/P034.webp","P035":"assets/frames/P035.webp","P036":"assets/frames/P036.webp","P037":"assets/frames/P037.webp","P038":"assets/frames/P038.webp","P039":"assets/frames/P039.webp","P040":"assets/frames/P040.webp","P041":"assets/frames/P041.webp","P042":"assets/frames/P042.webp","P043":"assets/frames/P043.webp","P044":"assets/frames/P044.webp","P045":"assets/frames/P045.webp","P046":"assets/frames/P046.webp","P047":"assets/frames/P047.webp","P048":"assets/frames/P048.webp","P049":"assets/frames/P049.webp","P050":"assets/frames/P050.webp","P051":"assets/frames/P051.webp","P052":"assets/frames/P052.webp","P053":"assets/frames/P053.webp","P054":"assets/frames/P054.webp","P055":"assets/frames/P055.webp","P056":"assets/frames/P056.webp","P057":"assets/frames/P057.webp","P058":"assets/frames/P058.webp","P059":"assets/frames/P059.webp","P060":"assets/frames/P060.webp","P061":"assets/frames/P061.webp","P062":"assets/frames/P062.webp","P063":"assets/frames/P063.webp"},"videos":{"V00":"assets/videos/V00.mp4","V01":"assets/videos/V01.mp4","V02":"assets/videos/V02.mp4","V03":"assets/videos/V03.mp4","V04":"assets/videos/V04.mp4","V05":"assets/videos/V05.mp4","V06":"assets/videos/V06.mp4","V07":"assets/videos/V07.mp4","V08":"assets/videos/V08.mp4","V09":"assets/videos/V09.mp4","V10":"assets/videos/V10.mp4","V11":"assets/videos/V11.mp4"}}</script>
+<script>
+const SIW_DATA = JSON.parse(document.getElementById("siwEmbeddedData").textContent);
+const STORAGE_KEY = "siw_human_video360_v23_paired_state";
+const PANO_PILL_LABELS = ["0°↑", "+45°", "+90°右", "+135°", "±180°后", "-135°", "-90°左", "-45°"];
+const PANO_PILL_YAWS = [0, 45, 90, 135, 180, -135, -90, -45];
+const TAN_HALF_H = Math.tan(37.0 * Math.PI / 180.0);
+const TAN_HALF_V = TAN_HALF_H * (9.0 / 16.0);
+const TILE_W = 640;
+const TILE_H = 360;
+
+let state = null;
+let curAngle = null;
+let tutStep = 1;
+let tutAngle = null;
+let tutStepPassed = false;
+let rideUnlocked = false;
+let trialShownPerf = 0;
+let activeVideoBlobUrl = null;
+const decodedImgCache = new Map();
+
+function getCachedImg(frameKey) {
+  let entry = decodedImgCache.get(frameKey);
+  if (entry) return entry;
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  const prom = new Promise((resolve) => {
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(img);
+  });
+  img.src = SIW_DATA.frames[frameKey];
+  entry = { img, prom };
+  decodedImgCache.set(frameKey, entry);
+  return entry;
+}
+
+function b64DataUriToBlobUrl(dataUri) {
+  const comma = dataUri.indexOf(",");
+  const b64 = comma >= 0 ? dataUri.slice(comma + 1) : dataUri;
+  const binStr = atob(b64);
+  const len = binStr.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+  const blob = new Blob([bytes], { type: "video/mp4" });
+  return URL.createObjectURL(blob);
+}
+
+function revokeActiveVideoBlob() {
+  if (activeVideoBlobUrl) {
+    try { URL.revokeObjectURL(activeVideoBlobUrl); } catch (e) {}
+    activeVideoBlobUrl = null;
+  }
+}
+
+function wrap180(deg) {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (d <= -180) d = 180;
+  return Math.round(d * 2) / 2;
+}
+
+function wrap180Cont(deg) {
+  let d = ((deg + 180) % 360 + 360) % 360 - 180;
+  if (d <= -180) d += 360;
+  return d;
+}
+
+function describeAngleZh(deg) {
+  const ad = Math.abs(deg);
+  let dir = "";
+  if (ad <= 12) dir = "正前方";
+  else if (ad >= 168) dir = "正后方";
+  else if (deg > 12 && deg < 78) dir = "右前方";
+  else if (deg >= 78 && deg <= 102) dir = "正右方";
+  else if (deg > 102 && deg < 168) dir = "右后方";
+  else if (deg < -12 && deg > -78) dir = "左前方";
+  else if (deg <= -78 && deg >= -102) dir = "正左方";
+  else dir = "左后方";
+  const signStr = deg > 0 ? `+${deg.toFixed(1)}°` : `${deg.toFixed(1)}°`;
+  return `${dir} (${signStr})`;
+}
+
+// =========================================================================
+// True 60-FPS Interactive 3D Nodal Surround Panorama Viewer
+// WebGL1 Pinhole Skybox Shader + Automatic 2D-Canvas Perspective Fallback
+// =========================================================================
+class Pano360Viewer {
+  constructor(canvasId, stageId, sliderId, onYawChange) {
+    this.canvas = document.getElementById(canvasId);
+    this.stage = document.getElementById(stageId);
+    this.slider = document.getElementById(sliderId);
+    this.onYawChange = onYawChange;
+
+    this.yawDeg = 0.0;
+    this.pitchDeg = 0.0;
+    this.velYaw = 0.0;
+    this.targetYaw = null;
+    this.spinLeft = 0.0;
+    this.dragging = false;
+    this.lastX = 0;
+    this.lastY = 0;
+    this.lastMoveTs = 0;
+    this.imgs = null;
+    this.ready = false;
+    this.loadGen = 0;
+    this.rafId = null;
+
+    this.atlasCanvas = document.createElement("canvas");
+    this.atlasCanvas.width = TILE_W * 2;
+    this.atlasCanvas.height = TILE_H * 4;
+    this.atlasCtx = this.atlasCanvas.getContext("2d");
+
+    this.gl = null;
+    this.ctx2d = null;
+    this._initRenderer();
+    this._bindEvents();
+  }
+
+  _initRenderer() {
+    let gl = null;
+    try {
+      gl = this.canvas.getContext("webgl", { antialias: false, preserveDrawingBuffer: true }) ||
+           this.canvas.getContext("experimental-webgl", { antialias: false, preserveDrawingBuffer: true });
+    } catch (e) { gl = null; }
+
+    if (gl) {
+      const vsSrc = `
+        attribute vec2 aPos;
+        varying vec2 vNdc;
+        void main() {
+          vNdc = aPos;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+      const fsSrc = `
+        precision mediump float;
+        uniform sampler2D uAtlas;
+        uniform float uYaw;
+        uniform float uPitch;
+        varying vec2 vNdc;
+        const float PI = 3.14159265359;
+        const float TWO_PI = 6.28318530718;
+        const float STEP = 0.78539816339;
+        const float TAN_H = 0.75355405;
+        const float TAN_V = 0.42387415;
+        const float U_MIN = 0.00078125;
+        const float U_MAX = 0.99921875;
+        const float V_MIN = 0.00138889;
+        const float V_MAX = 0.99861111;
+
+        vec4 sampleCam(float m, vec3 d) {
+          float psi = m * STEP;
+          float c = cos(psi);
+          float s = sin(psi);
+          float cz = max(0.05, d.x * c + d.y * s);
+          float cx = -d.x * s + d.y * c;
+          float cy = d.z;
+          float u = clamp(0.5 + 0.5 * (cx / (cz * TAN_H)), U_MIN, U_MAX);
+          float v = clamp(0.5 - 0.5 * (cy / (cz * TAN_V)), V_MIN, V_MAX);
+          float col = mod(m, 2.0);
+          float row = floor(m * 0.5);
+          vec2 uv = vec2((col + u) * 0.5, (row + v) * 0.25);
+          return texture2D(uAtlas, uv);
+        }
+
+        void main() {
+          float cy = cos(uYaw);
+          float sy = sin(uYaw);
+          float cp = cos(uPitch);
+          float sp = sin(uPitch);
+          vec3 fwd = vec3(cy * cp, sy * cp, sp);
+          vec3 right = vec3(-sy, cy, 0.0);
+          vec3 up = vec3(-cy * sp, -sy * sp, cp);
+          vec3 d = normalize(fwd + vNdc.x * TAN_H * right + vNdc.y * TAN_V * up);
+
+          float az = mod(atan(d.y, d.x) + TWO_PI, TWO_PI);
+          float seg = az / STEP;
+          float m0 = mod(floor(seg), 8.0);
+          float m1 = mod(m0 + 1.0, 8.0);
+          float fracDeg = (seg - floor(seg)) * 45.0;
+
+          if (fracDeg <= 10.0) {
+            gl_FragColor = sampleCam(m0, d);
+          } else if (fracDeg >= 35.0) {
+            gl_FragColor = sampleCam(m1, d);
+          } else {
+            float w1 = smoothstep(10.0, 35.0, fracDeg);
+            gl_FragColor = mix(sampleCam(m0, d), sampleCam(m1, d), w1);
+          }
+        }
+      `;
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+        return sh;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (vs && fs) {
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          gl.useProgram(prog);
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+          const locPos = gl.getAttribLocation(prog, "aPos");
+          gl.enableVertexAttribArray(locPos);
+          gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          this.gl = gl;
+          this.glProg = prog;
+          this.glTex = tex;
+          this.uYawLoc = gl.getUniformLocation(prog, "uYaw");
+          this.uPitchLoc = gl.getUniformLocation(prog, "uPitch");
+          return;
+        }
+      }
+    }
+    this.ctx2d = this.canvas.getContext("2d");
+  }
+
+  _bindEvents() {
+    this.stage.addEventListener("pointerdown", (ev) => {
+      this.dragging = true;
+      this.velYaw = 0;
+      this.targetYaw = null;
+      this.spinLeft = 0;
+      this.lastX = ev.clientX;
+      this.lastY = ev.clientY;
+      this.lastMoveTs = performance.now();
+      try { this.stage.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    this.stage.addEventListener("pointermove", (ev) => {
+      if (!this.dragging) return;
+      const now = performance.now();
+      const dx = ev.clientX - this.lastX;
+      const dy = ev.clientY - this.lastY;
+      this.lastX = ev.clientX;
+      this.lastY = ev.clientY;
+      const rect = this.stage.getBoundingClientRect();
+      const degPerPx = 95.0 / Math.max(240, rect.width);
+      const dYaw = -dx * degPerPx;
+      this.yawDeg = wrap180Cont(this.yawDeg + dYaw);
+      this.pitchDeg = Math.max(-6.0, Math.min(6.0, this.pitchDeg + dy * 0.08));
+      const dt = Math.max(8, now - this.lastMoveTs);
+      this.velYaw = (dYaw / dt) * 16.67;
+      this.lastMoveTs = now;
+      this.render();
+      this._notify();
+    });
+    const endDrag = () => {
+      if (!this.dragging) return;
+      this.dragging = false;
+      if (Math.abs(this.velYaw) > 0.08) this._ensureLoop();
+    };
+    this.stage.addEventListener("pointerup", endDrag);
+    this.stage.addEventListener("pointercancel", endDrag);
+
+    this.slider.addEventListener("input", () => {
+      this.stopMotion();
+      this.yawDeg = wrap180Cont(parseFloat(this.slider.value));
+      this.render();
+      this._notify(true);
+    });
+  }
+
+  setRing(frameKeys) {
+    this.stopMotion();
+    this.yawDeg = 0.0;
+    this.pitchDeg = 0.0;
+    this.ready = false;
+    const myGen = ++this.loadGen;
+    const entries = frameKeys.map(k => getCachedImg(k));
+    Promise.all(entries.map(e => e.prom)).then((imgs) => {
+      if (myGen !== this.loadGen) return;
+      this.imgs = imgs;
+      for (let m = 0; m < 8; m++) {
+        const col = m % 2;
+        const row = Math.floor(m / 2);
+        this.atlasCtx.drawImage(imgs[m], col * TILE_W, row * TILE_H, TILE_W, TILE_H);
+      }
+      if (this.gl) {
+        this.gl.bindTexture(this.gl.TEXTURE_2D, this.glTex);
+        this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, this.atlasCanvas);
+      }
+      this.ready = true;
+      this.render();
+      this._notify();
+    });
+  }
+
+  stopMotion() {
+    this.velYaw = 0;
+    this.targetYaw = null;
+    this.spinLeft = 0;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  smoothGoTo(deg) {
+    this.velYaw = 0;
+    this.spinLeft = 0;
+    this.targetYaw = wrap180Cont(deg);
+    this._ensureLoop();
+  }
+
+  smoothStep(deltaDeg) {
+    const base = (this.targetYaw !== null) ? this.targetYaw : this.yawDeg;
+    this.smoothGoTo(base + deltaDeg);
+  }
+
+  startSpin360() {
+    this.velYaw = 0;
+    this.targetYaw = null;
+    this.pitchDeg = 0;
+    this.spinLeft = 360.0;
+    this._ensureLoop();
+  }
+
+  _ensureLoop() {
+    if (this.rafId) return;
+    let prevTs = performance.now();
+    const tick = (ts) => {
+      const dt = Math.min(48, Math.max(4, ts - prevTs));
+      prevTs = ts;
+      let keepGoing = false;
+
+      if (this.spinLeft > 0) {
+        const step = Math.min(this.spinLeft, dt * (360.0 / 4800.0));
+        this.yawDeg = wrap180Cont(this.yawDeg + step);
+        this.spinLeft -= step;
+        if (this.spinLeft <= 0.01) {
+          this.spinLeft = 0;
+          this.targetYaw = 0.0;
+        }
+        keepGoing = true;
+      } else if (this.targetYaw !== null) {
+        const diff = wrap180Cont(this.targetYaw - this.yawDeg);
+        if (Math.abs(diff) < 0.25 && Math.abs(this.pitchDeg) < 0.15) {
+          this.yawDeg = this.targetYaw;
+          this.pitchDeg = 0;
+          this.targetYaw = null;
+        } else {
+          const alpha = 1.0 - Math.exp(-dt / 95.0);
+          this.yawDeg = wrap180Cont(this.yawDeg + diff * alpha);
+          this.pitchDeg *= (1.0 - alpha);
+          keepGoing = true;
+        }
+      } else if (!this.dragging && Math.abs(this.velYaw) > 0.04) {
+        this.yawDeg = wrap180Cont(this.yawDeg + this.velYaw * (dt / 16.67));
+        this.velYaw *= Math.pow(0.90, dt / 16.67);
+        keepGoing = true;
+      }
+
+      this.render();
+      this._notify();
+      if (keepGoing) {
+        this.rafId = requestAnimationFrame(tick);
+      } else {
+        this.rafId = null;
+      }
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  _notify(fromSlider) {
+    if (!fromSlider) this.slider.value = String(Math.round(this.yawDeg * 2) / 2);
+    if (this.onYawChange) this.onYawChange(this.yawDeg);
+  }
+
+  render() {
+    if (!this.ready) return;
+    if (this.gl) {
+      const gl = this.gl;
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.uniform1f(this.uYawLoc, this.yawDeg * Math.PI / 180.0);
+      gl.uniform1f(this.uPitchLoc, this.pitchDeg * Math.PI / 180.0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return;
+    }
+    if (this.ctx2d && this.imgs) {
+      const ctx = this.ctx2d;
+      const W = this.canvas.width;
+      const H = this.canvas.height;
+      const slices = 72;
+      const colW = W / slices;
+      const yawRad = this.yawDeg * Math.PI / 180.0;
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < slices; i++) {
+        const nx = ((i + 0.5) / slices) * 2.0 - 1.0;
+        const rayLocal = Math.atan(nx * TAN_HALF_H);
+        let az = (yawRad + rayLocal) % (Math.PI * 2);
+        if (az < 0) az += Math.PI * 2;
+        const seg = az / (Math.PI / 4);
+        const m0 = Math.floor(seg) % 8;
+        const m1 = (m0 + 1) % 8;
+        const fracDeg = (seg - Math.floor(seg)) * 45.0;
+
+        const drawSlice = (m, alpha) => {
+          const psi = m * (Math.PI / 4);
+          let rel = az - psi;
+          if (rel > Math.PI) rel -= Math.PI * 2;
+          if (rel < -Math.PI) rel += Math.PI * 2;
+          const u = Math.max(0.002, Math.min(0.998, 0.5 + 0.5 * (Math.tan(rel) / TAN_HALF_H)));
+          const sx = Math.max(0, Math.min(TILE_W - 2, u * TILE_W - 1));
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(this.imgs[m], sx, 0, 2, TILE_H, i * colW, 0, colW + 0.8, H);
+        };
+        if (fracDeg <= 10.0) {
+          drawSlice(m0, 1.0);
+        } else if (fracDeg >= 35.0) {
+          drawSlice(m1, 1.0);
+        } else {
+          const t = (fracDeg - 10.0) / 25.0;
+          const w1 = t * t * (3.0 - 2.0 * t);
+          drawSlice(m0, 1.0);
+          drawSlice(m1, w1);
+        }
+      }
+      ctx.globalAlpha = 1.0;
+    }
+  }
+}
+
+let origViewer = null;
+let arrViewer = null;
+
+function updatePanoUi(which, yawDeg) {
+  const y = Math.round(wrap180Cont(yawDeg));
+  const nearZero = Math.abs(y) <= 8;
+  const desc = nearZero ? "0° 正前" : describeAngleZh(y);
+  const nearestPill = ((Math.round(((y + 360) % 360) / 45) % 8) + 8) % 8;
+
+  if (which === "orig") {
+    document.getElementById("lblOrigPanoAngle").textContent = `上车站 360° 环视：${desc}`;
+    document.getElementById("origHudPill").textContent = `🧭 ${desc}`;
+    document.querySelectorAll("#origPanoPills .pano-pill").forEach((el, i) => {
+      el.classList.toggle("active", i === nearestPill);
+    });
+  } else {
+    const zeroTag = nearZero ? "🟢 0° 正前（对应圆盘 ↑）" : `${desc}（非圆盘 0°）`;
+    document.getElementById("lblArrPanoAngle").textContent = `下车站 360° 环视：${zeroTag}`;
+    document.getElementById("arrHudPill").textContent = nearZero ? "🟢 0° 正前 (圆盘 ↑)" : `⚠️ ${desc}`;
+    const warn = document.getElementById("arrOffZeroWarn");
+    if (nearZero) {
+      warn.style.display = "none";
+    } else {
+      document.getElementById("lblArrOffZeroDeg").textContent = desc;
+      warn.style.display = "block";
+    }
+    document.querySelectorAll("#arrPanoPills .pano-pill").forEach((el, i) => {
+      el.classList.toggle("active", i === nearestPill);
+    });
+  }
+}
+
+function getViewer(which) { return which === "orig" ? origViewer : arrViewer; }
+function smoothStepPano(which, deltaDeg) { const v = getViewer(which); if (v) v.smoothStep(deltaDeg); }
+function smoothGoPano(which, deg) { const v = getViewer(which); if (v) v.smoothGoTo(deg); }
+function spinPano360(which) { const v = getViewer(which); if (v) v.startSpin360(); }
+function zoomPano(which) {
+  const v = getViewer(which);
+  if (!v) return;
+  try {
+    zoomImg(v.canvas.toDataURL("image/webp", 0.9));
+  } catch (e) {
+    zoomImg(v.canvas.toDataURL("image/png"));
+  }
+}
+
+// Draw 15-degree ticks on compass
+(function initCompassTicks() {
+  const g = document.getElementById("compassTicks");
+  for (let deg = -165; deg <= 180; deg += 15) {
+    const rad = deg * Math.PI / 180;
+    const isMajor = (deg % 45 === 0);
+    const r1 = isMajor ? 124 : 129;
+    const r2 = 136;
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", (r1 * Math.sin(rad)).toFixed(1));
+    line.setAttribute("y1", (-r1 * Math.cos(rad)).toFixed(1));
+    line.setAttribute("x2", (r2 * Math.sin(rad)).toFixed(1));
+    line.setAttribute("y2", (-r2 * Math.cos(rad)).toFixed(1));
+    line.setAttribute("stroke", isMajor ? "#64748b" : "#cbd5e1");
+    line.setAttribute("stroke-width", isMajor ? "2" : "1");
+    g.appendChild(line);
+  }
+})();
+
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function seededShuffle(arr, seedInt) {
+  const a = arr.slice();
+  let s = (seedInt || 123456789) >>> 0;
+  function nextRand() {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >>> 17; s >>>= 0;
+    s ^= s << 5; s >>>= 0;
+    return (s >>> 0) / 4294967296;
+  }
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (/MicroMessenger/i.test(navigator.userAgent || "") && location.protocol !== "https:" && location.protocol !== "http:") {
+    document.getElementById("wechatBanner").style.display = "block";
+  }
+  const sel = document.getElementById("selForm");
+  if (SIW_DATA.lockedForm) {
+    sel.innerHTML = `<option value="${SIW_DATA.lockedForm}">${SIW_DATA.lockedForm} 卷 (独立轻量版 · 12题)</option>`;
+    sel.value = SIW_DATA.lockedForm;
+  } else {
+    try {
+      const qForm = (new URLSearchParams(location.search).get("form") || "").trim().toUpperCase();
+      if (qForm && SIW_DATA.forms[qForm]) sel.value = qForm;
+    } catch (e) {}
+  }
+  origViewer = new Pano360Viewer("origPanoCanvas", "origPanoStage", "origPanoSlider", (y) => updatePanoUi("orig", y));
+  arrViewer = new Pano360Viewer("arrPanoCanvas", "arrPanoStage", "arrPanoSlider", (y) => updatePanoUi("arr", y));
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.items && saved.curIdx < saved.items.length && SIW_DATA.forms[saved.formId]) {
+        const btn = document.getElementById("btnResumeSaved");
+        btn.style.display = "inline-block";
+        btn.textContent = saved.tutorialPassed
+          ? `🔄 继续上次进度（${saved.participantId} · 第 ${saved.curIdx + 1}/${saved.items.length} 题）`
+          : `🔄 继续上次进度（${saved.participantId} · 待完成新手练习）`;
+      }
+    }
+  } catch (e) {}
+});
+
+function startOrResumeQuiz(resume) {
+  if (resume) {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } else {
+    const nameRaw = document.getElementById("inpName").value.trim();
+    if (!nameRaw) {
+      alert("请先填写你的昵称或代号（例如：P1 或 小张）！");
+      document.getElementById("inpName").focus();
+      return;
+    }
+    let formChoice = SIW_DATA.lockedForm || document.getElementById("selForm").value;
+    const formKeys = Object.keys(SIW_DATA.forms);
+    if (formChoice === "AUTO" || !SIW_DATA.forms[formChoice]) {
+      const m = nameRaw.match(/(\d+)$/);
+      if (m) formChoice = formKeys[(parseInt(m[1], 10) - 1) % formKeys.length];
+      else formChoice = formKeys[hashStr(nameRaw) % formKeys.length];
+    }
+    const rawItems = SIW_DATA.forms[formChoice];
+    const g1Tp = seededShuffle(rawItems.filter(x => x.g === 1 && x.m === "teleport"), hashStr(nameRaw + "|g1tp"));
+    const g1Rd = seededShuffle(rawItems.filter(x => x.g === 1 && x.m === "ride"), hashStr(nameRaw + "|g1rd"));
+    const g2Tp = seededShuffle(rawItems.filter(x => x.g === 2 && x.m === "teleport"), hashStr(nameRaw + "|g2tp"));
+    const g2Rd = seededShuffle(rawItems.filter(x => x.g === 2 && x.m === "ride"), hashStr(nameRaw + "|g2rd"));
+    const ordered = g1Tp.concat(g1Rd, g2Tp, g2Rd);
+
+    state = {
+      version: SIW_DATA.version,
+      participantId: nameRaw,
+      formId: formChoice,
+      mapFamiliar: document.getElementById("selFamiliar").value === "yes",
+      tutorialPassed: false,
+      tutorialAttempts: 0,
+      startedAtUtc: new Date().toISOString(),
+      completedAtUtc: null,
+      userAgent: navigator.userAgent,
+      screenSize: `${window.innerWidth}x${window.innerHeight}`,
+      curIdx: 0,
+      items: ordered,
+      responses: new Array(ordered.length).fill(null)
+    };
+    saveState();
+  }
+
+  document.getElementById("screenIntro").style.display = "none";
+  document.getElementById("screenDone").style.display = "none";
+  if (!state.tutorialPassed) {
+    document.getElementById("screenQuiz").style.display = "none";
+    document.getElementById("screenTutorial").style.display = "block";
+    initTutorialStep(1);
+  } else {
+    document.getElementById("screenTutorial").style.display = "none";
+    document.getElementById("screenQuiz").style.display = "block";
+    renderCurrentTrial();
+  }
+}
+
+function initTutorialStep(step) {
+  tutStep = step;
+  tutAngle = null;
+  tutStepPassed = false;
+  document.getElementById("tutPointerGroup").style.display = "none";
+  document.getElementById("lblTutReadout").textContent = "请在上方圆盘点击【🎒背包上车站】在你哪边";
+  const fb = document.getElementById("tutFeedback");
+  fb.style.display = "none";
+  fb.className = "tut-feedback";
+  fb.textContent = "";
+  const btnCheck = document.getElementById("btnTutCheck");
+  btnCheck.style.display = "inline-block";
+  btnCheck.disabled = true;
+  document.getElementById("btnTutNext").style.display = "none";
+
+  if (step === 1) {
+    document.getElementById("lblTutBadge").textContent = "🧭 15 秒必过新手小练习（第 1 / 2 题）";
+    document.getElementById("lblTutTitle").textContent = "练习 1：把背包落在【🎒上车站】，往前直走 100 米到达下车站（没转身）";
+    document.getElementById("lblTutDesc").textContent = "你此刻面朝正前方（0° ↑ 看着🏢大楼）。请问落着背包的【🎒上车站】现在在你身体的哪一边？";
+    document.getElementById("lblTutForward").textContent = "↑ 正前方 0° (此刻看着🏢大楼)";
+    document.getElementById("tutCartoon1").style.display = "block";
+    document.getElementById("tutCartoon2").style.display = "none";
+  } else {
+    document.getElementById("lblTutBadge").textContent = "🧭 15 秒必过新手小练习（第 2 / 2 题）";
+    document.getElementById("lblTutTitle").textContent = "练习 2：到达下车站后，原地【向右转了 90°】";
+    document.getElementById("lblTutDesc").textContent = "现在你正前方（圆盘 0° ↑）正对着🌲大树。请问刚才落着背包的【🎒上车站】现在在你身体的哪一边？";
+    document.getElementById("lblTutForward").textContent = "↑ 正前方 0° (此刻看着🌲大树)";
+    document.getElementById("tutCartoon1").style.display = "none";
+    document.getElementById("tutCartoon2").style.display = "block";
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setTutAngle(deg) {
+  tutAngle = wrap180(deg);
+  const rad = tutAngle * Math.PI / 180;
+  document.getElementById("tutPointerGroup").style.display = "block";
+  document.getElementById("tutPtrLine").setAttribute("x2", (122 * Math.sin(rad)).toFixed(1));
+  document.getElementById("tutPtrLine").setAttribute("y2", (-122 * Math.cos(rad)).toFixed(1));
+  document.getElementById("tutPtrKnob").setAttribute("cx", (126 * Math.sin(rad)).toFixed(1));
+  document.getElementById("tutPtrKnob").setAttribute("cy", (-126 * Math.cos(rad)).toFixed(1));
+  document.getElementById("lblTutReadout").textContent = `你的选择：${describeAngleZh(tutAngle)}`;
+  if (!tutStepPassed) document.getElementById("btnTutCheck").disabled = false;
+}
+
+(function bindTutCompassEvents() {
+  const svg = document.getElementById("tutCompassSvg");
+  let dragging = false;
+  function updateFromEvent(ev) {
+    const rect = svg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 8) return;
+    setTutAngle(Math.atan2(dx, -dy) * 180 / Math.PI);
+  }
+  svg.addEventListener("pointerdown", (ev) => {
+    dragging = true;
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+    updateFromEvent(ev);
+  });
+  svg.addEventListener("pointermove", (ev) => { if (dragging) updateFromEvent(ev); });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
+function checkTutorialAnswer() {
+  if (tutAngle === null) return;
+  const fb = document.getElementById("tutFeedback");
+  const btnCheck = document.getElementById("btnTutCheck");
+  const btnNext = document.getElementById("btnTutNext");
+  fb.style.display = "block";
+  if (tutStep === 1) {
+    const err = Math.abs(wrap180(tutAngle - 180));
+    if (err <= 35) {
+      tutStepPassed = true;
+      fb.className = "tut-feedback tut-fb-ok";
+      fb.textContent = "✅ 完全正确！正上方 0° 是你现在面朝的方向，落着背包的上车站就在你正背后（±180°）！";
+      btnCheck.style.display = "none";
+      btnNext.textContent = "✅ 答对啦！进入练习 2 / 2 →";
+      btnNext.style.display = "inline-block";
+    } else {
+      state.tutorialAttempts = (state.tutorialAttempts || 0) + 1;
+      saveState();
+      fb.className = "tut-feedback tut-fb-err";
+      fb.textContent = "❌ 还没对哦：正上方 0° 是你此刻眼前看着🏢大楼的方向，【🎒上车站】在你正背后！请点击圆盘最下方的【↓ 正后方 ±180°】重试~";
+    }
+  } else {
+    const err = Math.abs(wrap180(tutAngle - 90));
+    if (err <= 35) {
+      tutStepPassed = true;
+      state.tutorialPassed = true;
+      saveState();
+      fb.className = "tut-feedback tut-fb-ok";
+      fb.textContent = "练习完成。正式题请以下车时的正前方为基准，指出上车站的方向。";
+      btnCheck.style.display = "none";
+      btnNext.textContent = "🚀 立即进入正式第 1 题 →";
+      btnNext.style.display = "inline-block";
+    } else {
+      state.tutorialAttempts = (state.tutorialAttempts || 0) + 1;
+      saveState();
+      fb.className = "tut-feedback tut-fb-err";
+      fb.textContent = "❌ 再想一下：你原本背对上车站，下车后原地向右转 90° 面向🌲大树，原本在背后的上车站就转到你的【右手边】啦！请点击圆盘右侧的【正右 +90°】重试~";
+    }
+  }
+}
+
+function advanceTutorial() {
+  if (tutStep === 1) {
+    initTutorialStep(2);
+  } else {
+    document.getElementById("screenTutorial").style.display = "none";
+    document.getElementById("screenQuiz").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderCurrentTrial();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function buildPanoPills(containerId, which) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = "";
+  PANO_PILL_LABELS.forEach((lbl, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pano-pill" + (i === 0 ? " zero-pill active" : "");
+    b.textContent = lbl;
+    b.onclick = () => smoothGoPano(which, PANO_PILL_YAWS[i]);
+    box.appendChild(b);
+  });
+}
+
+function unlockRideSubmission() {
+  if (rideUnlocked) return;
+  rideUnlocked = true;
+  document.getElementById("rideGateHint").style.display = "none";
+  document.getElementById("lblVideoStatus").textContent = "✓ 乘车视频已观看（可随时拖动或重播）";
+  updateSubmitBtn();
+}
+
+function replayTransitVideo() {
+  const v = document.getElementById("vidTransit");
+  if (v.error) v.load();
+  else v.currentTime = 0;
+  v.play().catch(() => {});
+}
+
+(function bindVideoEvents() {
+  const v = document.getElementById("vidTransit");
+  v.addEventListener("loadedmetadata", () => {
+    const d = Number.isFinite(v.duration) ? v.duration.toFixed(1) : "?";
+    document.getElementById("lblVideoDur").textContent = `时长 ${d} 秒`;
+    if (!rideUnlocked) {
+      document.getElementById("lblVideoStatus").textContent = "点播放观看车程";
+    }
+  });
+  v.addEventListener("error", () => {
+    const label = document.getElementById("lblVideoStatus");
+    label.textContent = "视频加载失败，请检查网络后重播。";
+  });
+  v.addEventListener("ended", () => {
+    unlockRideSubmission();
+  });
+})();
+
+function renderCurrentTrial() {
+  if (origViewer) origViewer.stopMotion();
+  if (arrViewer) arrViewer.stopMotion();
+  const vid = document.getElementById("vidTransit");
+  vid.pause();
+  revokeActiveVideoBlob();
+
+  if (state.curIdx >= state.items.length) {
+    showCompletionScreen();
+    return;
+  }
+  const idx = state.curIdx;
+  const item = state.items[idx];
+  trialShownPerf = performance.now();
+
+  document.getElementById("lblProgress").textContent = `第 ${idx + 1} / ${state.items.length} 题`;
+  document.getElementById("lblParticipantTag").textContent = `${state.participantId} · ${state.formId}卷`;
+  document.getElementById("progFill").style.width = `${((idx + 1) / state.items.length * 100).toFixed(1)}%`;
+  document.getElementById("btnPrev").disabled = (idx === 0);
+
+  const roundIdx = Math.floor(idx / 3) + 1;
+  const badge = document.getElementById("lblModeBadge");
+  if (item.m === "teleport") {
+    badge.className = "badge badge-amber";
+    badge.textContent = `第 ${roundIdx}/4 节：😴 车上打盹 (${(roundIdx - 1) * 3 + 1}–${roundIdx * 3}题)`;
+    const leftInNap = roundIdx * 3 - idx;
+    document.getElementById("lblNapCountdown").textContent = `做完这 ${leftInNap} 题马上看乘车视频`;
+    document.getElementById("lblTransitSecTitle").textContent = "② 乘车途中：😴 车上打盹（无窗外画面）";
+  } else {
+    badge.className = "badge badge-ride";
+    badge.textContent = `第 ${roundIdx}/4 节：👀 醒着看窗外视频 (${(roundIdx - 1) * 3 + 1}–${roundIdx * 3}题)`;
+    document.getElementById("lblTransitSecTitle").textContent = "② 乘车窗外视频（从上车站 → 下车站）";
+  }
+  document.getElementById("lblTargetZh").textContent = item.zh;
+
+  buildPanoPills("origPanoPills", "orig");
+  buildPanoPills("arrPanoPills", "arr");
+  origViewer.setRing(item.o8);
+  arrViewer.setRing(item.a8);
+  updatePanoUi("orig", 0);
+  updatePanoUi("arr", 0);
+
+  // Permanently pin arrival 0-deg reference thumbnail directly above compass dial!
+  document.getElementById("imgCompassArrivalRef").src = SIW_DATA.frames[item.a8[0]];
+
+  const prevResp = state.responses[idx];
+  document.getElementById("lblVideoDur").textContent = "";
+
+  if (item.m === "ride") {
+    document.getElementById("boxTransitNap").style.display = "none";
+    document.getElementById("boxTransitVideo").style.display = "block";
+    document.getElementById("btnReplayVid").style.display = "inline-block";
+    const rawVidRef = SIW_DATA.videos[item.v];
+    if (rawVidRef && rawVidRef.startsWith("data:")) {
+      activeVideoBlobUrl = b64DataUriToBlobUrl(rawVidRef);
+      vid.src = activeVideoBlobUrl;
+    } else {
+      vid.src = rawVidRef;
+    }
+    vid.load();
+
+    if (prevResp !== null) {
+      rideUnlocked = true;
+      document.getElementById("rideGateHint").style.display = "none";
+      document.getElementById("lblVideoStatus").textContent = "✓ 本题已答（可随时点击重播视频）";
+      setCompassAngle(prevResp.answered_bearing_deg);
+    } else {
+      rideUnlocked = false;
+      document.getElementById("rideGateHint").style.display = "block";
+      document.getElementById("lblVideoStatus").textContent = "准备好后，点播放观看车程";
+      curAngle = null;
+      document.getElementById("pointerGroup").style.display = "none";
+      document.getElementById("lblAngleReadout").textContent = "请在上方圆盘点击方向";
+      updateSubmitBtn();
+
+    }
+  } else {
+    document.getElementById("boxTransitNap").style.display = "block";
+    document.getElementById("boxTransitVideo").style.display = "none";
+    document.getElementById("btnReplayVid").style.display = "none";
+    vid.removeAttribute("src");
+    vid.load();
+    rideUnlocked = true;
+    document.getElementById("rideGateHint").style.display = "none";
+
+    if (prevResp !== null) {
+      setCompassAngle(prevResp.answered_bearing_deg);
+    } else {
+      curAngle = null;
+      document.getElementById("pointerGroup").style.display = "none";
+      document.getElementById("lblAngleReadout").textContent = "请在上方圆盘点击方向";
+      updateSubmitBtn();
+    }
+  }
+}
+
+function setCompassAngle(deg) {
+  curAngle = wrap180(deg);
+  const rad = curAngle * Math.PI / 180;
+  document.getElementById("pointerGroup").style.display = "block";
+  document.getElementById("ptrLine").setAttribute("x2", (122 * Math.sin(rad)).toFixed(1));
+  document.getElementById("ptrLine").setAttribute("y2", (-122 * Math.cos(rad)).toFixed(1));
+  document.getElementById("ptrKnob").setAttribute("cx", (126 * Math.sin(rad)).toFixed(1));
+  document.getElementById("ptrKnob").setAttribute("cy", (-126 * Math.cos(rad)).toFixed(1));
+  document.getElementById("lblAngleReadout").textContent = describeAngleZh(curAngle);
+  updateSubmitBtn();
+}
+
+function nudgeAngle(delta) {
+  if (curAngle === null) setCompassAngle(0);
+  else setCompassAngle(curAngle + delta);
+}
+
+function updateSubmitBtn() {
+  document.getElementById("btnSubmitTrial").disabled = (curAngle === null || !rideUnlocked);
+}
+
+(function bindCompassEvents() {
+  const svg = document.getElementById("compassSvg");
+  let dragging = false;
+  function updateFromEvent(ev) {
+    const rect = svg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 8) return;
+    setCompassAngle(Math.atan2(dx, -dy) * 180 / Math.PI);
+  }
+  svg.addEventListener("pointerdown", (ev) => {
+    dragging = true;
+    try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+    updateFromEvent(ev);
+  });
+  svg.addEventListener("pointermove", (ev) => { if (dragging) updateFromEvent(ev); });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
+function submitCurrentTrial() {
+  if (curAngle === null || !rideUnlocked) return;
+  const idx = state.curIdx;
+  const item = state.items[idx];
+  const elapsedMs = Math.round(performance.now() - trialShownPerf);
+  state.responses[idx] = {
+    item_hash: item.h,
+    presentation_index: idx + 1,
+    mode_shown: item.m,
+    answered_bearing_deg: curAngle,
+    elapsed_ms: elapsedMs
+  };
+  state.curIdx = idx + 1;
+  if (state.curIdx >= state.items.length) {
+    state.completedAtUtc = new Date().toISOString();
+  }
+  saveState();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderCurrentTrial();
+}
+
+function goPrev() {
+  if (state.curIdx > 0) {
+    state.curIdx--;
+    saveState();
+    renderCurrentTrial();
+  }
+}
+
+function backToHome() {
+  if (origViewer) origViewer.stopMotion();
+  if (arrViewer) arrViewer.stopMotion();
+  const vid = document.getElementById("vidTransit");
+  if (vid) vid.pause();
+  revokeActiveVideoBlob();
+  document.getElementById("screenTutorial").style.display = "none";
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("screenIntro").style.display = "block";
+  const btn = document.getElementById("btnResumeSaved");
+  if (state && state.curIdx < state.items.length) {
+    btn.style.display = "inline-block";
+    btn.textContent = state.tutorialPassed
+      ? `🔄 继续上次进度（${state.participantId} · 第 ${state.curIdx + 1}/${state.items.length} 题）`
+      : `🔄 继续上次进度（${state.participantId} · 待完成新手练习）`;
+  }
+}
+
+function buildExportPayload() {
+  const totalSec = state.responses.reduce((acc, r) => acc + ((r && r.elapsed_ms) ? r.elapsed_ms : 0), 0) / 1000;
+  return {
+    schema: "siw_human_blind_response_v2",
+    version: state.version,
+    participant_id: state.participantId,
+    form_id: state.formId,
+    map_familiar: state.mapFamiliar,
+    tutorial_passed: Boolean(state.tutorialPassed),
+    tutorial_attempts: state.tutorialAttempts || 0,
+    started_at_utc: state.startedAtUtc,
+    completed_at_utc: state.completedAtUtc || new Date().toISOString(),
+    total_active_sec: Math.round(totalSec * 10) / 10,
+    screen_size: state.screenSize,
+    responses: state.responses
+  };
+}
+
+function buildCompactCode(payload) {
+  const jsonStr = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+  return `SIW_HUMAN_V2:${b64}`;
+}
+
+function showCompletionScreen() {
+  if (origViewer) origViewer.stopMotion();
+  if (arrViewer) arrViewer.stopMotion();
+  revokeActiveVideoBlob();
+  document.getElementById("screenQuiz").style.display = "none";
+  document.getElementById("screenDone").style.display = "block";
+  const payload = buildExportPayload();
+  const mins = (payload.total_active_sec / 60).toFixed(1);
+  document.getElementById("lblDoneSummary").textContent =
+    `被试代号：${payload.participant_id}（${payload.form_id}卷） | 有效答题用时：${mins} 分钟 | 请任选下方一种方式把结果发回即可：`;
+  document.getElementById("txtResultCode").value = buildCompactCode(payload);
+}
+
+function downloadResultJson() {
+  const payload = buildExportPayload();
+  const safeName = payload.participant_id.replace(/[^a-zA-Z0-9_\u4e00-\u9fa5-]/g, "_");
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `SiW_Human_Video360_${safeName}_Form${payload.form_id}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function copyResultCode() {
+  const txt = document.getElementById("txtResultCode");
+  txt.select();
+  navigator.clipboard.writeText(txt.value).then(() => {
+    document.getElementById("lblCopyToast").textContent = "✅ 已成功复制到剪贴板！现在直接去微信粘贴发送即可！";
+  }).catch(() => {
+    document.execCommand("copy");
+    document.getElementById("lblCopyToast").textContent = "✅ 已选中并复制！现在直接去微信粘贴发送即可！";
+  });
+}
+
+function resetForNewPerson() {
+  if (!confirm("确定已保存/发送当前结果，并清空进度让下一位朋友测试吗？")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function zoomImg(src) {
+  if (!src) return;
+  document.getElementById("zoomModalImg").src = src;
+  document.getElementById("zoomModal").style.display = "flex";
+}
+</script>
+</body>
+</html>
